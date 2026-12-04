@@ -10,71 +10,71 @@ A bespoke, responsive concept for Deurali Travel, based on the agency's public b
 - Vercel project owned by the gm3499741 team
 
 ## Local development
-\`\`\`bash
+```bash
 npm install
 npm run dev
-\`\`\`
+```
 
 ## Quality checks
-\`\`\`bash
+```bash
 npm run typecheck
 npm test
 npm run build
-\`\`\`
+```
 
 ## Vercel environment variables
 
-The following are configured on the primary Vercel project \`deurali-\` (production, preview and development). Do not expose the agent secret or Gemini key through \`NEXT_PUBLIC_\` variables.
+The following are configured on the primary Vercel project `deurali-` (production, preview and development). Do not expose the agent secret or Gemini key through `NEXT_PUBLIC_` variables.
 
 | Variable | Purpose |
 | --- | --- |
-| \`NEXT_PUBLIC_SUPABASE_URL\` | Supabase URL used by the browser Auth client |
-| \`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\` | Supabase publishable key for browser Auth |
-| \`SUPABASE_URL\` | Server-side Supabase REST URL |
-| \`SUPABASE_PUBLISHABLE_KEY\` | Server-side publishable key for controlled server requests |
-| \`DEURALI_AGENT_SECRET\` | Encrypted server-only credential for protected database functions |
-| \`GEMINI_API_KEY\` | Google AI Studio key; required before the AI assistant can respond |
-| \`GEMINI_MODEL\` | Optional model override; defaults to \`gemini-3.8-flash\` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase URL used by the browser Auth client |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key for browser Auth |
+| `SUPABASE_URL` | Server-side Supabase REST URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Server-side publishable key for controlled server requests |
+| `DEURALI_AGENT_SECRET` | Encrypted server-only credential for protected database functions |
+| `GEMINI_API_KEY` | Google AI Studio key; required before the AI assistant can respond |
+| `GEMINI_MODEL` | Optional model override; defaults to `gemini-3.8-flash` |
 
-The Supabase variables and encrypted agent credential are already set on the primary Vercel project. \`GEMINI_API_KEY\` has not been supplied, so the assistant API returns a clear 503 response instead of pretending it is active. Add the Gemini key as an encrypted Vercel environment variable to activate it.
+The Supabase variables and encrypted agent credential are already set on the primary Vercel project. `GEMINI_API_KEY` has not been supplied, so the assistant API returns a clear 503 response instead of pretending it is active. Add the Gemini key as an encrypted Vercel environment variable to activate it.
 
 ## Supabase database
 
 The connected Supabase project has these eight public tables:
-- \`profiles\` — staff identity and role (\`pending\`, \`staff\`, \`admin\`)
-- \`leads\` — flight, holiday and general enquiries
-- \`conversations\` and \`messages\` — assistant conversation identity, state and message history
-- \`destinations\` and \`services\` — destination editorial references and company service facts
-- \`follow_ups\` — human handoff records
-- \`activity_logs\` — lead, escalation and staff activity
+- `profiles` — staff identity and role (`pending`, `staff`, `admin`)
+- `leads` — flight, holiday and general enquiries
+- `conversations` and `messages` — assistant conversation identity, state and message history
+- `destinations` and `services` — destination editorial references and company service facts
+- `follow_ups` — human handoff records
+- `activity_logs` — lead, escalation and staff activity
 
-RLS is enabled on all eight tables. Anonymous visitors cannot read leads, profiles, messages, conversations or follow-ups. Public RPC entry points are invoker-only; privileged implementations live in the non-exposed \`private\` schema and require the server-held agent secret. Supabase's security advisor returned zero security findings after the policy changes.
+RLS is enabled on all eight tables. Anonymous visitors cannot read leads, profiles, messages, conversations or follow-ups. Public RPC entry points are invoker-only; privileged implementations live in the non-exposed `private` schema and require the server-held agent secret. Supabase's security advisor returned zero security findings after the policy changes.
 
 The website enquiry endpoint uses a server-side RPC, not a browser-side elevated key. The AI assistant can only call these four allowlisted tools:
-1. \`search_verified_services\`
-2. \`get_nepal_destination\`
-3. \`save_customer_enquiry\`
-4. \`escalate_to_staff\`
+1. `search_verified_services`
+2. `get_nepal_destination`
+3. `save_customer_enquiry`
+4. `escalate_to_staff`
 
 No tool can retrieve live fares, airline seat availability, confirmed package inventory or booking confirmations. A visitor must explicitly select the chat contact-consent checkbox before the assistant can save contact details.
 
 ## First administrator bootstrap
 
-New Supabase Auth users receive a \`pending\` profile role. They cannot open the staff dashboard until an administrator approves them. There is no public staff registration page.
+New Supabase Auth users receive a `pending` profile role. They cannot open the staff dashboard until an administrator approves them. There is no public staff registration page.
 
 1. In Supabase Dashboard → Authentication → Users, create the first approved staff login.
-2. The database trigger creates a matching \`public.profiles\` row with role \`pending\`.
+2. The database trigger creates a matching `public.profiles` row with role `pending`.
 3. As the Supabase project owner, promote the first approved administrator using the real account email:
 
-   \`\`\`sql
+   ```sql
    update public.profiles
    set role = 'admin', is_active = true
    where lower(email) = lower('approved-admin@example.com');
-   \`\`\`
+   ```
 
-4. Create further Auth users and only promote approved accounts to \`staff\` or \`admin\`.
+4. Create further Auth users and only promote approved accounts to `staff` or `admin`.
 
-The staff login is at \`/login\`; the protected dashboard is at \`/admin\`. Staff can review records under \`/admin/leads\`. If the first administrator has not been bootstrapped, no one can yet enter the dashboard.
+The staff login is at `/login`; the protected dashboard is at `/admin`. Staff can review records under `/admin/leads`. If the first administrator has not been bootstrapped, no one can yet enter the dashboard.
 
 ## AI assistant behaviour
 
@@ -89,8 +89,22 @@ It must not invent prices, live availability, confirmed packages, booking confir
 
 ## Deployment policy
 
-Only \`main\` may deploy to Vercel. This Phase 4/5 branch is intentionally not deployed. GitHub Actions runs validation only and contains no deployment command. The feature branch and its pull request must not be merged without explicit approval.
+Only `main` may deploy to Vercel. This Phase 4/5 branch is intentionally not deployed. GitHub Actions runs validation only and contains no deployment command. The feature branch and its pull request must not be merged without explicit approval.
 
 ## Private demo and client approval boundary
 
 This remains a private concept demo, not an authorised replacement website. Do not connect Deurali's official domain, send customer emails or collect real customer information until the business approves the website copy, privacy notice, terms, data retention, data-processing arrangements, account ownership and integrations.
+
+
+## Tracked database migrations
+
+The live Supabase migrations are mirrored in `supabase/migrations/` in their applied order:
+- `20261204084858_deurali_agent_backend.sql`
+- `20261204094109_lock_down_agent_rpc.sql`
+- `20261204094658_require_staff_approval.sql`
+- `20261204094737_protect_public_conversation_start.sql`
+- `20261204095411_add_verified_company_profile.sql`
+
+These were applied to the connected Deurali project on 4 December 2026. They establish the eight-table schema, RLS, protected RPCs, role bootstrap rules and approved seed information. The old single-file `supabase/schema.sql` is retained only as a pointer to these migrations; do not apply it.
+
+For a different Supabase project, apply the migrations in order, then provision a fresh random 32-byte `DEURALI_AGENT_SECRET`: store only its SHA-256 hex digest in `private.agent_config.secret_hash` and put the same plaintext secret in Vercel as an encrypted environment variable. Never reuse this project's server credential.
