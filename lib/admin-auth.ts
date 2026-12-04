@@ -18,3 +18,10 @@ export async function requireStaff() {
 
   return { supabase, user, profile };
 }
+
+
+export async function requireAdmin() {
+  const context = await requireStaff();
+  if (context.profile.role !== "admin") redirect("/admin?reason=admin-required");
+  return context;
+}
