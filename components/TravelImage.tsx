@@ -19,7 +19,7 @@ export default function TravelImage({
 }: TravelImageProps) {
   return (
     <div className={["travel-image", className].filter(Boolean).join(" ")}>
-      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} quality={82}
+      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} quality={75}
         style={{ objectFit: "cover", objectPosition }} />
     </div>
   );
