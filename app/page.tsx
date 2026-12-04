@@ -1,12 +1,15 @@
 import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
 import { business, destinations } from "@/lib/content";
+import TravelImage from "@/components/TravelImage";
+import Reveal from "@/components/Reveal";
+import HowEnquiryWorks from "@/components/HowEnquiryWorks";
 
 export default function HomePage() {
   return (
     <>
       <section className="hero hero-home">
-        <div className="hero-image" role="img" aria-label="Himalayan mountain landscape in Nepal" />
+        <TravelImage className="hero-image" src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=2200&q=90" alt="Himalayan mountain landscape in Nepal" priority sizes="100vw" objectPosition="center 42%" />
         <div className="hero-shade" />
         <div className="container hero-content">
           <span className="hero-kicker"><i /> INDEPENDENT TRAVEL SPECIALISTS · EST. 2005</span>
@@ -52,30 +55,37 @@ export default function HomePage() {
           />
           <div className="destination-grid">
             {destinations.map((destination, index) => (
-              <Link
-                href={destination.name === "Nepal" ? "/nepal-holidays" : "/flights#flight-enquiry"}
-                className={`destination-card destination-card-${index}`}
-                key={destination.name}
-              >
-                <div className="destination-photo" style={{ backgroundImage: `url(${destination.image})` }} role="img" aria-label={`${destination.name} destination photography`} />
-                <div className="destination-overlay" />
-                <div className="destination-content">
-                  <span>{destination.kind === "signature" ? "OUR SPECIALIST FOCUS" : "INTERNATIONAL ENQUIRIES"}</span>
-                  <h3>{destination.name}</h3>
-                  <p>{destination.note}</p>
-                  <b>Explore <i>↗</i></b>
-                </div>
-              </Link>
+              <Reveal className={`destination-reveal destination-reveal-${index}`} delay={index * 70} key={destination.name}>
+                <Link
+                  href={destination.name === "Nepal" ? "/nepal-holidays" : "/flights#flight-enquiry"}
+                  className={`destination-card destination-card-${index}`}
+                  aria-label={destination.name === "Nepal" ? "Explore Nepal travel inspiration" : "Make an international flight enquiry for " + destination.name}
+                >
+                  <TravelImage className="destination-photo" src={destination.image} alt={destination.name + " destination photography"} sizes="(max-width: 760px) 100vw, (max-width: 1180px) 50vw, 380px" />
+                  <div className="destination-overlay" />
+                  <div className="destination-content">
+                    <span>{destination.kind === "signature" ? "OUR SPECIALIST FOCUS" : "INTERNATIONAL ENQUIRIES"}</span>
+                    <h3>{destination.name}</h3>
+                    <p>{destination.note}</p>
+                    <b>Explore <i>↗</i></b>
+                  </div>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
+      <HowEnquiryWorks />
+
       <section className="section section-feature">
         <div className="container feature-grid">
-          <div className="feature-photo" role="img" aria-label="Phewa Lake and Himalayan mountains near Pokhara">
-            <span>A JOURNEY THAT MEANS MORE</span>
-          </div>
+          <Reveal className="feature-photo-reveal">
+            <div className="feature-photo">
+              <TravelImage className="feature-photo-image" src="https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=1200&q=85" alt="Phewa Lake and Himalayan mountains near Pokhara" sizes="(max-width: 760px) 100vw, 50vw" />
+              <span>A JOURNEY THAT MEANS MORE</span>
+            </div>
+          </Reveal>
           <div className="feature-copy">
             <span className="eyebrow"><i /> THE NEPAL CONNECTION</span>
             <h2>Closer to the places that feel like <em>home.</em></h2>
