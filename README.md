@@ -35,6 +35,8 @@ The following are configured on the primary Vercel project `deurali-` (productio
 | `DEURALI_AGENT_SECRET` | Encrypted server-only credential for protected database functions |
 | `GEMINI_API_KEY` | Google AI Studio key; required before the AI assistant can respond |
 | `GEMINI_MODEL` | Optional model override; defaults to `gemini-3.8-flash` |
+| `RESEND_API_KEY` | Encrypted server-only Resend API key for transactional email |
+| `RESEND_FROM_EMAIL` | Sender address on a domain verified in Resend |
 
 The Supabase variables and encrypted agent credential are already set on the primary Vercel project. `GEMINI_API_KEY` has not been supplied, so the assistant API returns a clear 503 response instead of pretending it is active. Add the Gemini key as an encrypted Vercel environment variable to activate it.
 
@@ -47,6 +49,8 @@ The connected Supabase project has these eight public tables:
 - `destinations` and `services` — destination editorial references and company service facts
 - `follow_ups` — human handoff records
 - `activity_logs` — lead, escalation and staff activity
+- `business_settings` — admin-controlled routing and automation preferences
+- `notification_events` — email delivery status and provider message references
 
 RLS is enabled on all eight tables. Anonymous visitors cannot read leads, profiles, messages, conversations or follow-ups. Public RPC entry points are invoker-only; privileged implementations live in the non-exposed `private` schema and require the server-held agent secret. Supabase's security advisor returned zero security findings after the policy changes.
 
@@ -74,7 +78,32 @@ New Supabase Auth users receive a `pending` profile role. They cannot open the s
 
 4. Create further Auth users and only promote approved accounts to `staff` or `admin`.
 
-The staff login is at `/login`; the protected dashboard is at `/admin`. Staff can review records under `/admin/leads`. If the first administrator has not been bootstrapped, no one can yet enter the dashboard.
+The staff login is at `/login`; the protected dashboard is at `/admin`. Staff can review records under `/admin/leads`, manage follow-ups, view conversations and inspect activity. Only an administrator can open and save Business Settings. If the first administrator has not been bootstrapped, no one can yet enter the dashboard.
+
+## Phase 6 — Business management dashboard
+
+The staff dashboard is available at `/admin` after the first administrator is bootstrapped. It includes:
+- Overview analytics and a seven-day enquiry trend
+- All leads, qualified leads, flight enquiries and holiday enquiries
+- Customer directory with grouped enquiry and follow-up history
+- AI conversation inbox and protected transcripts
+- Follow-up management with status updates and manual task creation
+- Activity history for staff changes, agent handoffs, routing and email attempts
+- Administrator-only business settings for team inbox, flight/holiday owners, timezone, acknowledgements and follow-up timing
+
+Lead status, staff assignment, conversation status, follow-up creation and business settings are real database-backed actions. Staff and admin permissions are enforced through Supabase Auth and RLS; only admins can change business routing settings.
+
+## Phase 7 — Enquiry automation
+
+Both website form submissions and AI-saved leads pass through the same server-side automation path:
+1. Validate the enquiry before it is written.
+2. Save it to Supabase and return a reference code.
+3. Route flight/holiday leads to the configured active team member when an owner is selected.
+4. For consented holiday leads, optionally create one scheduled staff follow-up using the configured delay.
+5. Send a team notification and, when enabled, a customer acknowledgement through Resend.
+6. Record each email delivery attempt and routing/follow-up event in the notification ledger and activity history.
+
+The Resend key and verified sender address must be added to the primary Vercel project's encrypted environment variables as `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. The team recipient is configured in the dashboard under Business Settings. Until Resend is configured, leads still save successfully and email attempts are marked skipped; they are never reported as sent. n8n is intentionally not required for this first-party workflow and can be added later for external CRM, spreadsheet or multi-step integrations.
 
 ## AI assistant behaviour
 
