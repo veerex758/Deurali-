@@ -149,3 +149,8 @@
   .not-found-actions{align-items:flex-start;flex-direction:column;gap:17px}
   .not-found-route{margin-top:48px}
 }
+
+@media(max-width:760px){
+  .site-header{backdrop-filter:none}
+  .site-shell{overflow-x:clip;overflow-y:visible}
+}
