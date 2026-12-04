@@ -36,7 +36,9 @@ test("main public routes render without an application error", async ({ page }) 
 
 test("destination cards and enquiry journey provide clear next steps", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /Explore Nepal travel inspiration/i })).toBeVisible();
+  const nepalCard = page.getByRole("link", { name: /Explore Nepal travel inspiration/i });
+  await nepalCard.scrollIntoViewIfNeeded();
+  await expect(nepalCard).toBeVisible();
   await expect(page.getByRole("heading", { name: /Clear steps/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /Make a flight enquiry/i })).toBeVisible();
 });
@@ -128,24 +130,27 @@ test("mobile navigation opens, traps focus, closes with Escape and navigates", a
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const toggle = page.getByRole("button", { name: "Open menu" });
+  const toggle = page.locator(".menu-toggle");
   await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-label", "Open menu");
   await toggle.click();
 
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await expect(nav).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle).toHaveAttribute("aria-label", "Close menu");
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe("hidden");
 
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-label", "Open menu");
   await expect(page.getByRole("navigation", { name: "Main navigation" })).not.toBeVisible();
 
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await toggle.click();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Nepal", exact: true }).click();
   await expect(page).toHaveURL(/\/nepal-holidays$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Nepal is more than");
-  await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
   const noHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   expect(noHorizontalOverflow).toBe(true);
