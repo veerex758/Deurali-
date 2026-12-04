@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import EnquiryForm from "@/components/EnquiryForm";
 import { business } from "@/lib/content";
+import TravelImage from "@/components/TravelImage";
+import Reveal from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "Contact Deurali Travel",
@@ -13,7 +15,7 @@ export default function ContactPage() {
   return (
     <>
       <section className="page-hero page-hero-contact">
-        <div className="page-hero-image" role="img" aria-label="Quiet mountain lake at dawn" />
+        <TravelImage className="page-hero-image" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85" alt="Quiet mountain lake at dawn" priority sizes="100vw" />
         <div className="page-hero-shade" />
         <div className="container page-hero-content">
           <span className="hero-kicker"><i /> WE’RE HERE TO HELP</span>
@@ -44,9 +46,9 @@ export default function ContactPage() {
               <p>Please call ahead to confirm current opening hours.</p>
             </div>
           </aside>
-          <div className="form-card" id="general-enquiry">
+          <Reveal className="form-reveal"><div className="form-card" id="general-enquiry">
             <EnquiryForm kind="general" />
-          </div>
+          </div></Reveal>
         </div>
       </section>
     </>
