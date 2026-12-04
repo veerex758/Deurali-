@@ -8,7 +8,7 @@ const leadStatuses = new Set(["new", "qualified", "contacted", "in_progress", "e
 const followUpPriorities = new Set(["low", "normal", "high", "urgent"]);
 
 function refreshLeadViews() {
-  ["/admin", "/admin/leads", "/admin/qualified", "/admin/flights", "/admin/holidays", "/admin/customers"].forEach(revalidatePath);
+  ["/admin", "/admin/leads", "/admin/qualified", "/admin/flights", "/admin/holidays", "/admin/customers"].forEach((path) => revalidatePath(path));
 }
 
 export async function updateLead(formData: FormData) {
