@@ -14,7 +14,7 @@ export default async function AdminOverviewPage() {
   return (
     <div className="admin-content">
       <div className="admin-heading">
-        <div><span className="eyebrow"><i /> DEURALI STAFF DESK</span><h1>Good day{profile.full_name ? \`, \${profile.full_name.split(" ")[0]}\` : ""}.</h1><p>Your enquiry and follow-up overview.</p></div>
+        <div><span className="eyebrow"><i /> DEURALI STAFF DESK</span><h1>Good day{profile.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.</h1><p>Your enquiry and follow-up overview.</p></div>
         <Link className="button button-dark" href="/admin/leads">View enquiries <span>↗</span></Link>
       </div>
       <div className="admin-stat-grid">
@@ -28,7 +28,7 @@ export default async function AdminOverviewPage() {
           <div className="admin-table-wrap"><table className="admin-table">
             <thead><tr><th>Reference</th><th>Customer</th><th>Type</th><th>Status</th><th>Received</th></tr></thead>
             <tbody>{latest.data.map((lead) => (
-              <tr key={lead.id}><td>{lead.reference_code}</td><td>{lead.full_name}</td><td>{lead.enquiry_type}</td><td><span className={\`admin-status status-\${lead.status}\`}>{lead.status.replaceAll("_", " ")}</span></td><td>{formatDate(lead.created_at)}</td></tr>
+              <tr key={lead.id}><td>{lead.reference_code}</td><td>{lead.full_name}</td><td>{lead.enquiry_type}</td><td><span className={`admin-status status-${lead.status}`}>{lead.status.replaceAll("_", " ")}</span></td><td>{formatDate(lead.created_at)}</td></tr>
             ))}</tbody>
           </table></div>
         ) : <p className="admin-empty">No enquiries have been received yet. New website and assistant enquiries will appear here.</p>}
