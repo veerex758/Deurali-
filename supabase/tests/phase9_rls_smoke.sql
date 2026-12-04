@@ -56,6 +56,7 @@ begin
 end
 $$;
 
+reset role;
 set local role anon;
 
 do $$
