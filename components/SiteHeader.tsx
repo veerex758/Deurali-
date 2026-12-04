@@ -18,6 +18,7 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -26,7 +27,10 @@ export default function SiteHeader() {
     navRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -64,6 +68,7 @@ export default function SiteHeader() {
           </Link>
 
           <button
+            ref={toggleRef}
             type="button"
             className={open ? "menu-toggle is-open" : "menu-toggle"}
             aria-label={open ? "Close menu" : "Open menu"}
@@ -74,7 +79,15 @@ export default function SiteHeader() {
             <span /><span />
           </button>
 
-          <nav ref={navRef} id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label="Main navigation">
+          <nav ref={navRef} id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label="Main navigation" onKeyDown={(event) => {
+            if (event.key !== "Tab") return;
+            const items = navRef.current?.querySelectorAll<HTMLElement>("a[href]");
+            if (!items?.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+          }}>
             {links.map(([href, label]) => {
               const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
               return (
@@ -94,7 +107,7 @@ export default function SiteHeader() {
             </Link>
           </nav>
         </div>
-        {open ? <button className="nav-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} /> : null}
+        {open ? <button className="nav-backdrop" type="button" aria-label="Close navigation menu" onClick={() => { setOpen(false); toggleRef.current?.focus(); }} /> : null}
       </header>
     </>
   );
