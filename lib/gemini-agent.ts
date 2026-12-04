@@ -243,13 +243,13 @@ export async function runDeuraliAgent(
     if (!response.ok) {
       throw new Error("Gemini could not complete this response.");
     }
-    const interaction = await response.json() as { steps?: InteractionStep[] };
+    const interaction = await response.json() as { steps?: InteractionStep[]; output_text?: string };
     const steps = Array.isArray(interaction.steps) ? interaction.steps : [];
     history.push(...steps);
 
     const calls = steps.filter((step): step is ToolCall => step.type === "function_call" && typeof step.name === "string");
     if (!calls.length) {
-      finalText = getText(steps);
+      finalText = getText(steps) || (typeof interaction.output_text === "string" ? interaction.output_text.trim() : "");
       break;
     }
 
