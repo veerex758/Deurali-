@@ -139,3 +139,17 @@ The live Supabase migrations are mirrored in `supabase/migrations/` in their app
 These were applied to the connected Deurali project on 4 December 2026. They establish the ten-table schema, RLS, protected RPCs, role bootstrap rules, approved seed information, business settings, email delivery tracking and automated holiday follow-up scheduling and team-owner assignment. The old single-file `supabase/schema.sql` is retained only as a pointer to these migrations; do not apply it.
 
 For a different Supabase project, apply the migrations in order, then provision a fresh random 32-byte `DEURALI_AGENT_SECRET`: store only its SHA-256 hex digest in `private.agent_config.secret_hash` and put the same plaintext secret in Vercel as an encrypted environment variable. Never reuse this project's server credential.
+
+ 
+## Phase 8 — Premium experience and conversion polish
+
+The public experience now includes:
+- Short, reduced-motion-aware page transitions and scroll reveals
+- Responsive destination and editorial cards with clear enquiry actions
+- Next.js image optimisation for hero and destination photography, AVIF/WebP support, responsive sizing and long-lived image caching
+- Refined mobile navigation with Escape-to-close, focus management, backdrop dismissal and body scroll lock
+- Clearer flight form date dependencies, phone pattern validation, submission state and accessible success/error feedback
+- Interactive accessible FAQ accordions, branded loading skeletons and a custom 404 recovery page
+- Enquiry journey explanation, trust-led calls to action, page metadata and Open Graph/Twitter previews
+
+The preview remains intentionally noindex and blocked in robots.txt until Deurali approves the official domain, privacy notice, terms and public launch. NEXT_PUBLIC_SITE_URL can be set to the approved canonical origin before launch; do not make the preview indexable merely to test SEO metadata.
