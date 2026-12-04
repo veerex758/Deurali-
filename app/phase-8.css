@@ -153,3 +153,7 @@
 @media(max-width:760px){
   .site-shell{overflow-x:clip;overflow-y:visible}
 }
+
+@media(max-width:760px){
+  .destination-reveal-0{grid-column:span 2;grid-row:auto}
+}
