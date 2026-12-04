@@ -128,7 +128,7 @@ export class GeminiTransportError extends Error {
   }
 }
 
-function readGoogleError(payload: unknown) {
+function readGoogleError(payload: unknown): { apiStatus?: string; apiCode?: number | null; apiMessage?: string } {
   if (!payload || typeof payload !== "object" || !("error" in payload)) return {};
   const error = (payload as { error?: unknown }).error;
   if (!error || typeof error !== "object") return {};
@@ -284,20 +284,20 @@ export async function runDeuraliAgent(
     let response: Response;
     try {
       response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      cache: "no-store",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-      body: JSON.stringify({
-        model,
-        input: history,
-        system_instruction: systemInstruction,
-        tools: functionTools,
-        store: false,
-        generation_config: { max_output_tokens: 1200, thinking_level: "low" }
-      }),
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          model,
+          input: history,
+          system_instruction: systemInstruction,
+          tools: functionTools,
+          store: false,
+          generation_config: { max_output_tokens: 1200, thinking_level: "low" }
+        }),
         signal: AbortSignal.timeout(25000)
       });
     } catch (error) {
