@@ -157,3 +157,9 @@
 @media(max-width:760px){
   .destination-reveal-0{grid-column:span 2;grid-row:auto}
 }
+
+/* Preserve the image wrappers' intended containing blocks while using Next Image fill. */
+.travel-image.hero-image,.travel-image.page-hero-image{position:absolute;inset:0;z-index:-2;width:100%;height:100%}
+.travel-image.destination-photo{position:absolute;inset:0;z-index:-2;width:100%;height:100%}
+.travel-image.feature-photo-image{position:absolute;inset:0;z-index:0;width:100%;height:100%}
+.travel-image.nepal-place-image,.travel-image.holiday-image,.travel-image.nepal-story-image{display:block;width:100%}
