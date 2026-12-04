@@ -55,22 +55,21 @@ export default function HomePage() {
           />
           <div className="destination-grid">
             {destinations.map((destination, index) => (
-              <Reveal className={`destination-reveal destination-reveal-${index}`} delay={index * 70} key={destination.name}>
-                <Link
-                  href={destination.name === "Nepal" ? "/nepal-holidays" : "/flights#flight-enquiry"}
-                  className={`destination-card destination-card-${index}`}
-                  aria-label={destination.name === "Nepal" ? "Explore Nepal travel inspiration" : "Make an international flight enquiry for " + destination.name}
-                >
-                  <TravelImage className="destination-photo" src={destination.image} alt={destination.name + " destination photography"} sizes="(max-width: 760px) 100vw, (max-width: 1180px) 50vw, 380px" />
-                  <div className="destination-overlay" />
-                  <div className="destination-content">
-                    <span>{destination.kind === "signature" ? "OUR SPECIALIST FOCUS" : "INTERNATIONAL ENQUIRIES"}</span>
-                    <h3>{destination.name}</h3>
-                    <p>{destination.note}</p>
-                    <b>Explore <i>↗</i></b>
-                  </div>
-                </Link>
-              </Reveal>
+              <Link
+                href={destination.name === "Nepal" ? "/nepal-holidays" : "/flights#flight-enquiry"}
+                className={`destination-card destination-card-${index}`}
+                key={destination.name}
+                aria-label={destination.name === "Nepal" ? "Explore Nepal travel inspiration" : "Make an international flight enquiry for " + destination.name}
+              >
+                <TravelImage className="destination-photo" src={destination.image} alt={destination.name + " destination photography"} sizes="(max-width: 760px) 100vw, (max-width: 1180px) 50vw, 380px" />
+                <div className="destination-overlay" />
+                <div className="destination-content">
+                  <span>{destination.kind === "signature" ? "OUR SPECIALIST FOCUS" : "INTERNATIONAL ENQUIRIES"}</span>
+                  <h3>{destination.name}</h3>
+                  <p>{destination.note}</p>
+                  <b>Explore <i>↗</i></b>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
