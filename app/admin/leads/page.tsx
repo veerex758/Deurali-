@@ -17,11 +17,11 @@ export default async function AdminLeadsPage() {
             <tbody>{data.map((lead) => (
               <tr key={lead.id}>
                 <td><b>{lead.reference_code}</b><small>{formatDate(lead.created_at)}</small></td>
-                <td><b>{lead.full_name}</b><small><a href={\`mailto:\${lead.email}\`}>{lead.email}</a></small><small><a href={\`tel:\${lead.phone}\`}>{lead.phone}</a></small></td>
+                <td><b>{lead.full_name}</b><small><a href={`mailto:${lead.email}`}>{lead.email}</a></small><small><a href={`tel:${lead.phone}`}>{lead.phone}</a></small></td>
                 <td><span className="admin-type">{lead.enquiry_type}</span><small>{lead.source.replaceAll("_", " ")}</small></td>
-                <td>{lead.enquiry_type === "flight" ? <><b>{lead.origin} → {lead.destination}</b><small>{lead.departure_date || "Date pending"}{lead.return_date ? \` · Return \${lead.return_date}\` : ""}</small></> : <><b>{lead.holiday_destination || "Destination to confirm"}</b><small>{lead.travel_window || "Travel dates to confirm"}</small></>}</td>
+                <td>{lead.enquiry_type === "flight" ? <><b>{lead.origin} → {lead.destination}</b><small>{lead.departure_date || "Date pending"}{lead.return_date ? ` · Return ${lead.return_date}` : ""}</small></> : <><b>{lead.holiday_destination || "Destination to confirm"}</b><small>{lead.travel_window || "Travel dates to confirm"}</small></>}</td>
                 <td>{lead.qualification_score}/100</td>
-                <td><span className={\`admin-status status-\${lead.status}\`}>{lead.status.replaceAll("_", " ")}</span></td>
+                <td><span className={`admin-status status-${lead.status}`}>{lead.status.replaceAll("_", " ")}</span></td>
               </tr>
             ))}</tbody>
           </table></div>
