@@ -4,39 +4,93 @@ A bespoke, responsive concept for Deurali Travel, based on the agency's public b
 
 ## Stack
 - Next.js 16 App Router, React 19 and TypeScript
-- Deurali-specific responsive CSS design system
-- Supabase Postgres enquiry persistence (server-side only)
-- GitHub Actions for type-check, validation tests and production build
+- Gemini Interactions API with a server-side allowlist of four controlled tools
+- Supabase Postgres, Auth, Row Level Security and server-side RPCs
+- GitHub Actions for TypeScript checks, enquiry validation and production build
 - Vercel project owned by the gm3499741 team
 
 ## Local development
-```bash
+\`\`\`bash
 npm install
 npm run dev
-```
+\`\`\`
 
 ## Quality checks
-```bash
+\`\`\`bash
 npm run typecheck
 npm test
 npm run build
-```
+\`\`\`
 
-## CI
-GitHub Actions runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. The workflow does not deploy. It checks TypeScript, the enquiry validation unit tests and a full Next.js production build.
+## Vercel environment variables
 
-## Vercel deployment policy
-Only `main` is enabled for Vercel Git deployments. Other branches are disabled in `vercel.json` and the primary Vercel project's ignored-build-step configuration. The secondary duplicate Vercel project is configured to ignore all Git builds. No Vercel deploy command exists in the GitHub Actions workflow.
+The following are configured on the primary Vercel project \`deurali-\` (production, preview and development). Do not expose the agent secret or Gemini key through \`NEXT_PUBLIC_\` variables.
 
-## Supabase enquiry setup
-1. Review `supabase/schema.sql` with the business owner.
-2. Apply it only to the approved Deurali Supabase project.
-3. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Vercel Preview/Production environment settings only after authorisation. Never expose the service-role key to the browser.
-4. Submit a clearly labelled test enquiry and verify its record in `public.leads`.
+| Variable | Purpose |
+| --- | --- |
+| \`NEXT_PUBLIC_SUPABASE_URL\` | Supabase URL used by the browser Auth client |
+| \`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\` | Supabase publishable key for browser Auth |
+| \`SUPABASE_URL\` | Server-side Supabase REST URL |
+| \`SUPABASE_PUBLISHABLE_KEY\` | Server-side publishable key for controlled server requests |
+| \`DEURALI_AGENT_SECRET\` | Encrypted server-only credential for protected database functions |
+| \`GEMINI_API_KEY\` | Google AI Studio key; required before the AI assistant can respond |
+| \`GEMINI_MODEL\` | Optional model override; defaults to \`gemini-3.8-flash\` |
 
-Until credentials and the table are configured, the API returns a visible preview error and does not claim that an enquiry was saved.
+The Supabase variables and encrypted agent credential are already set on the primary Vercel project. \`GEMINI_API_KEY\` has not been supplied, so the assistant API returns a clear 503 response instead of pretending it is active. Add the Gemini key as an encrypted Vercel environment variable to activate it.
 
-## Preview and client approval boundary
-This is a private concept preview, not an authorised replacement website. Do not attach Deurali's official domain, send customer emails, collect real customer information or publish legal/protection claims until the business approves the website copy, privacy notice, terms, data retention, processing arrangements and integrations.
+## Supabase database
 
-The site does not invent fares, ticket availability, bookable packages, customer testimonials, opening hours, email addresses or current regulatory credentials.
+The connected Supabase project has these eight public tables:
+- \`profiles\` — staff identity and role (\`pending\`, \`staff\`, \`admin\`)
+- \`leads\` — flight, holiday and general enquiries
+- \`conversations\` and \`messages\` — assistant conversation identity, state and message history
+- \`destinations\` and \`services\` — destination editorial references and company service facts
+- \`follow_ups\` — human handoff records
+- \`activity_logs\` — lead, escalation and staff activity
+
+RLS is enabled on all eight tables. Anonymous visitors cannot read leads, profiles, messages, conversations or follow-ups. Public RPC entry points are invoker-only; privileged implementations live in the non-exposed \`private\` schema and require the server-held agent secret. Supabase's security advisor returned zero security findings after the policy changes.
+
+The website enquiry endpoint uses a server-side RPC, not a browser-side elevated key. The AI assistant can only call these four allowlisted tools:
+1. \`search_verified_services\`
+2. \`get_nepal_destination\`
+3. \`save_customer_enquiry\`
+4. \`escalate_to_staff\`
+
+No tool can retrieve live fares, airline seat availability, confirmed package inventory or booking confirmations. A visitor must explicitly select the chat contact-consent checkbox before the assistant can save contact details.
+
+## First administrator bootstrap
+
+New Supabase Auth users receive a \`pending\` profile role. They cannot open the staff dashboard until an administrator approves them. There is no public staff registration page.
+
+1. In Supabase Dashboard → Authentication → Users, create the first approved staff login.
+2. The database trigger creates a matching \`public.profiles\` row with role \`pending\`.
+3. As the Supabase project owner, promote the first approved administrator using the real account email:
+
+   \`\`\`sql
+   update public.profiles
+   set role = 'admin', is_active = true
+   where lower(email) = lower('approved-admin@example.com');
+   \`\`\`
+
+4. Create further Auth users and only promote approved accounts to \`staff\` or \`admin\`.
+
+The staff login is at \`/login\`; the protected dashboard is at \`/admin\`. Staff can review records under \`/admin/leads\`. If the first administrator has not been bootstrapped, no one can yet enter the dashboard.
+
+## AI assistant behaviour
+
+The Deurali assistant is designed to:
+- answer company-service questions from published database records
+- explain Nepal destinations from editorial reference records, clearly marked as inspiration rather than a confirmed Deurali package
+- ask follow-up questions and qualify flight/holiday enquiries
+- save an enquiry only after explicit contact consent and database validation
+- escalate uncertain, policy-related or human-requested cases into a staff follow-up
+
+It must not invent prices, live availability, confirmed packages, booking confirmations or company policies.
+
+## Deployment policy
+
+Only \`main\` may deploy to Vercel. This Phase 4/5 branch is intentionally not deployed. GitHub Actions runs validation only and contains no deployment command. The feature branch and its pull request must not be merged without explicit approval.
+
+## Private demo and client approval boundary
+
+This remains a private concept demo, not an authorised replacement website. Do not connect Deurali's official domain, send customer emails or collect real customer information until the business approves the website copy, privacy notice, terms, data retention, data-processing arrangements, account ownership and integrations.
