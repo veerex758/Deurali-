@@ -113,6 +113,7 @@ export class GeminiApiError extends Error {
     readonly httpStatus: number,
     readonly apiStatus: string,
     readonly apiCode: number | null,
+    readonly apiMessage: string,
     readonly model: string
   ) {
     super("Gemini API request failed.");
@@ -134,7 +135,10 @@ function readGoogleError(payload: unknown) {
   const value = error as Record<string, unknown>;
   return {
     apiStatus: typeof value.status === "string" ? value.status.slice(0, 80) : "UNKNOWN",
-    apiCode: typeof value.code === "number" ? value.code : null
+    apiCode: typeof value.code === "number" ? value.code : null,
+    apiMessage: typeof value.message === "string"
+      ? value.message.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED]").slice(0, 300)
+      : "No provider message supplied"
   };
 }
 
@@ -304,7 +308,7 @@ export async function runDeuraliAgent(
     if (!response.ok) {
       const payload = await response.json().catch(() => null) as unknown;
       const details = readGoogleError(payload);
-      throw new GeminiApiError(response.status, details.apiStatus ?? "UNKNOWN", details.apiCode ?? null, model);
+      throw new GeminiApiError(response.status, details.apiStatus ?? "UNKNOWN", details.apiCode ?? null, details.apiMessage ?? "No provider message supplied", model);
     }
     const interaction = await response.json() as { steps?: InteractionStep[]; output_text?: string };
     const steps = Array.isArray(interaction.steps) ? interaction.steps : [];
