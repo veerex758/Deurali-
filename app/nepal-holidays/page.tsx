@@ -3,6 +3,8 @@ import Link from "next/link";
 import EnquiryForm from "@/components/EnquiryForm";
 import SectionHeading from "@/components/SectionHeading";
 import { nepalPlaces } from "@/lib/content";
+import TravelImage from "@/components/TravelImage";
+import Reveal from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "Nepal travel",
@@ -13,7 +15,7 @@ export default function NepalPage() {
   return (
     <>
       <section className="page-hero page-hero-nepal">
-        <div className="page-hero-image" role="img" aria-label="Himalayan mountain range in Nepal" />
+        <TravelImage className="page-hero-image" src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=2000&q=85" alt="Himalayan mountain range in Nepal" priority sizes="100vw" objectPosition="center 45%" />
         <div className="page-hero-shade" />
         <div className="container page-hero-content">
           <span className="hero-kicker"><i /> THE DEURALI SPECIALIST CONNECTION</span>
@@ -32,12 +34,15 @@ export default function NepalPage() {
           />
           <div className="nepal-place-grid">
             {nepalPlaces.map((place) => (
-              <article className="nepal-place" key={place.name}>
-                <div className="nepal-place-image" style={{ backgroundImage: `url(${place.image})` }} role="img" aria-label={`${place.name}, Nepal`} />
-                <span>{place.tag}</span>
-                <h3>{place.name}</h3>
-                <p>{place.description}</p>
-              </article>
+              <Reveal className="editorial-card-reveal" key={place.name}>
+                <article className="nepal-place">
+                  <TravelImage className="nepal-place-image" src={place.image} alt={place.name + ", Nepal"} sizes="(max-width: 760px) 100vw, 33vw" />
+                  <span>{place.tag}</span>
+                  <h3>{place.name}</h3>
+                  <p>{place.description}</p>
+                  <Link href="/contact#general-enquiry" className="text-link">Discuss this destination <b>↗</b></Link>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -45,7 +50,7 @@ export default function NepalPage() {
 
       <section className="section section-ivory">
         <div className="container nepal-story">
-          <div className="nepal-story-image" role="img" aria-label="Lakeside view towards the Annapurna mountains" />
+          <TravelImage className="nepal-story-image" src="https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=1200&q=85" alt="Lakeside view towards the Annapurna mountains" sizes="(max-width: 760px) 100vw, 50vw" />
           <div>
             <span className="eyebrow"><i /> A PERSONAL CONNECTION</span>
             <h2>Travel that brings people <em>closer.</em></h2>
