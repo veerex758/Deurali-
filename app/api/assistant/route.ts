@@ -61,9 +61,7 @@ export async function POST(request: Request) {
 
   try {
     if (!conversationId) {
-      const created = await supabaseRpc<StartConversation>("start_public_conversation", {
-        p_agent_secret: process.env.DEURALI_AGENT_SECRET
-      });
+      const created = await supabaseRpc<StartConversation>("start_public_conversation", {});
       if (!created?.conversation_id || !created?.conversation_token) {
         throw new Error("Could not start a conversation.");
       }
