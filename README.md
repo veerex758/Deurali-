@@ -42,7 +42,7 @@ The Supabase variables and encrypted agent credential are already set on the pri
 
 ## Supabase database
 
-The connected Supabase project has these eight public tables:
+The connected Supabase project has these ten public tables:
 - `profiles` — staff identity and role (`pending`, `staff`, `admin`)
 - `leads` — flight, holiday and general enquiries
 - `conversations` and `messages` — assistant conversation identity, state and message history
@@ -52,7 +52,7 @@ The connected Supabase project has these eight public tables:
 - `business_settings` — admin-controlled routing and automation preferences
 - `notification_events` — email delivery status and provider message references
 
-RLS is enabled on all eight tables. Anonymous visitors cannot read leads, profiles, messages, conversations or follow-ups. Public RPC entry points are invoker-only; privileged implementations live in the non-exposed `private` schema and require the server-held agent secret. Supabase's security advisor returned zero security findings after the policy changes.
+RLS is enabled on all ten tables. Anonymous visitors cannot read leads, profiles, messages, conversations or follow-ups. Public RPC entry points are invoker-only; privileged implementations live in the non-exposed `private` schema and require the server-held agent secret. Supabase's security advisor returned zero security findings after the policy changes.
 
 The website enquiry endpoint uses a server-side RPC, not a browser-side elevated key. The AI assistant can only call these four allowlisted tools:
 1. `search_verified_services`
@@ -133,7 +133,8 @@ The live Supabase migrations are mirrored in `supabase/migrations/` in their app
 - `20261204094658_require_staff_approval.sql`
 - `20261204094737_protect_public_conversation_start.sql`
 - `20261204095411_add_verified_company_profile.sql`
+- `20261204191500_phase_6_7_operations_automation.sql`
 
-These were applied to the connected Deurali project on 4 December 2026. They establish the eight-table schema, RLS, protected RPCs, role bootstrap rules and approved seed information. The old single-file `supabase/schema.sql` is retained only as a pointer to these migrations; do not apply it.
+These were applied to the connected Deurali project on 4 December 2026. They establish the ten-table schema, RLS, protected RPCs, role bootstrap rules, approved seed information, business settings, email delivery tracking and automated holiday follow-up scheduling. The old single-file `supabase/schema.sql` is retained only as a pointer to these migrations; do not apply it.
 
 For a different Supabase project, apply the migrations in order, then provision a fresh random 32-byte `DEURALI_AGENT_SECRET`: store only its SHA-256 hex digest in `private.agent_config.secret_hash` and put the same plaintext secret in Vercel as an encrypted environment variable. Never reuse this project's server credential.
