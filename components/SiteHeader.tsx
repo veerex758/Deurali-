@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [
   ["/", "Home"],
@@ -17,14 +17,27 @@ const links = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    navRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   return (
     <>
@@ -61,7 +74,7 @@ export default function SiteHeader() {
             <span /><span />
           </button>
 
-          <nav id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label="Main navigation">
+          <nav ref={navRef} id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label="Main navigation">
             {links.map(([href, label]) => {
               const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
               return (
@@ -81,6 +94,7 @@ export default function SiteHeader() {
             </Link>
           </nav>
         </div>
+        {open ? <button className="nav-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} /> : null}
       </header>
     </>
   );
