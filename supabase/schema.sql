@@ -1,0 +1,4 @@
+-- Superseded single-file schema retained for compatibility with older project notes.
+-- Do not apply this file.
+-- Canonical database DDL is tracked in supabase/migrations/ in timestamp order.
+-- The live Deurali Supabase project was migrated on 4 December 2026.
