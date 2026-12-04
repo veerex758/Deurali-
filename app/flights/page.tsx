@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import EnquiryForm from "@/components/EnquiryForm";
 import SectionHeading from "@/components/SectionHeading";
+import TravelImage from "@/components/TravelImage";
+import Reveal from "@/components/Reveal";
+import HowEnquiryWorks from "@/components/HowEnquiryWorks";
 
 export const metadata: Metadata = {
   title: "Flight enquiries",
@@ -11,7 +14,7 @@ export default function FlightsPage() {
   return (
     <>
       <section className="page-hero page-hero-flights">
-        <div className="page-hero-image" role="img" aria-label="Commercial aircraft flying above the clouds" />
+        <TravelImage className="page-hero-image" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=85" alt="Commercial aircraft flying above the clouds" priority sizes="100vw" objectPosition="center 55%" />
         <div className="page-hero-shade" />
         <div className="container page-hero-content">
           <span className="hero-kicker"><i /> FLIGHT ENQUIRIES</span>
@@ -35,11 +38,13 @@ export default function FlightsPage() {
               <p>This form sends a flight enquiry only. Fares, schedules and availability must be confirmed by the travel team. No ticket is issued through this website.</p>
             </div>
           </aside>
-          <div id="flight-enquiry" className="form-card">
+          <Reveal className="form-reveal"><div id="flight-enquiry" className="form-card">
             <EnquiryForm kind="flight" />
-          </div>
+          </div></Reveal>
         </div>
       </section>
+
+      <HowEnquiryWorks />
 
       <section className="section section-forest">
         <div className="container split-note">
