@@ -108,6 +108,40 @@ const functionTools = [
 type ToolCall = { type: "function_call"; id?: string; name: string; arguments?: Record<string, unknown> };
 type InteractionStep = Record<string, unknown>;
 
+export class GeminiApiError extends Error {
+  constructor(
+    readonly httpStatus: number,
+    readonly apiStatus: string,
+    readonly apiCode: number | null,
+    readonly apiMessage: string,
+    readonly model: string
+  ) {
+    super("Gemini API request failed.");
+    this.name = "GeminiApiError";
+  }
+}
+
+export class GeminiTransportError extends Error {
+  constructor(readonly reason: "timeout" | "network", readonly model: string) {
+    super("Gemini API transport failed.");
+    this.name = "GeminiTransportError";
+  }
+}
+
+function readGoogleError(payload: unknown): { apiStatus?: string; apiCode?: number | null; apiMessage?: string } {
+  if (!payload || typeof payload !== "object" || !("error" in payload)) return {};
+  const error = (payload as { error?: unknown }).error;
+  if (!error || typeof error !== "object") return {};
+  const value = error as Record<string, unknown>;
+  return {
+    apiStatus: typeof value.status === "string" ? value.status.slice(0, 80) : "UNKNOWN",
+    apiCode: typeof value.code === "number" ? value.code : null,
+    apiMessage: typeof value.message === "string"
+      ? value.message.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED]").slice(0, 300)
+      : "No provider message supplied"
+  };
+}
+
 function safeString(value: unknown, max = 2000) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
@@ -245,27 +279,36 @@ export async function runDeuraliAgent(
   }];
 
   let finalText = "";
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   for (let turn = 0; turn < 5; turn += 1) {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      cache: "no-store",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-      body: JSON.stringify({
-        model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-        input: history,
-        system_instruction: systemInstruction,
-        tools: functionTools,
-        store: false,
-        generation_config: { max_output_tokens: 1200, thinking_level: "low" }
-      }),
-      signal: AbortSignal.timeout(25000)
-    });
+    let response: Response;
+    try {
+      response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          model,
+          input: history,
+          system_instruction: systemInstruction,
+          tools: functionTools,
+          store: false,
+          generation_config: { max_output_tokens: 1200, thinking_level: "low" }
+        }),
+        signal: AbortSignal.timeout(25000)
+      });
+    } catch (error) {
+      const reason = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "timeout" : "network";
+      throw new GeminiTransportError(reason, model);
+    }
 
     if (!response.ok) {
-      throw new Error("Gemini could not complete this response.");
+      const payload = await response.json().catch(() => null) as unknown;
+      const details = readGoogleError(payload);
+      throw new GeminiApiError(response.status, details.apiStatus ?? "UNKNOWN", details.apiCode ?? null, details.apiMessage ?? "No provider message supplied", model);
     }
     const interaction = await response.json() as { steps?: InteractionStep[]; output_text?: string };
     const steps = Array.isArray(interaction.steps) ? interaction.steps : [];
