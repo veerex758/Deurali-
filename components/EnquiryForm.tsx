@@ -21,6 +21,7 @@ export default function EnquiryForm({
   kind?: EnquiryKind;
 }) {
   const [journeyType, setJourneyType] = useState<"return" | "one_way">("return");
+  const [departureDate, setDepartureDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: "error" | "success"; message: string } | null>(null);
   const minDate = localDateString();
@@ -43,6 +44,7 @@ export default function EnquiryForm({
       if (!response.ok) throw new Error(result.error || "We could not send your enquiry. Please call the team.");
       form.reset();
       setJourneyType("return");
+      setDepartureDate("");
       setStatus({
         kind: "success",
         message: result.reference_code
@@ -60,7 +62,7 @@ export default function EnquiryForm({
   }
 
   return (
-    <form className="enquiry-form" onSubmit={submit}>
+    <form className={busy ? "enquiry-form is-submitting" : "enquiry-form"} onSubmit={submit} aria-busy={busy}>
       {!compact ? (
         <div className="form-intro">
           <span className="eyebrow"><i /> A LITTLE ABOUT YOUR PLANS</span>
@@ -88,13 +90,13 @@ export default function EnquiryForm({
           <input type="email" name="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required />
         </label>
         <label>Phone number
-          <input type="tel" name="phone" autoComplete="tel" placeholder="+44…" maxLength={30} required />
+          <input type="tel" name="phone" autoComplete="tel" placeholder="+44…" maxLength={30} pattern="[+()0-9 .-]{7,30}" title="Enter a valid phone number using digits, spaces or + ( ) - ." required />
         </label>
 
         {kind === "flight" ? (
           <>
             <label>Departure date
-              <input type="date" name="departure_date" min={minDate} required />
+              <input type="date" name="departure_date" min={minDate} value={departureDate} onChange={(event) => setDepartureDate(event.target.value)} required />
             </label>
             <label>Journey type
               <select name="journey_type" value={journeyType} onChange={(event) => setJourneyType(event.target.value as "return" | "one_way")}>
@@ -104,7 +106,7 @@ export default function EnquiryForm({
             </label>
             {journeyType === "return" ? (
               <label>Return date
-                <input type="date" name="return_date" min={minDate} required />
+                <input type="date" name="return_date" min={departureDate || minDate} required />
               </label>
             ) : null}
             <label>Adults
@@ -156,7 +158,7 @@ export default function EnquiryForm({
         {busy ? "Sending…" : "Send enquiry"} <span aria-hidden="true">↗</span>
       </button>
 
-      <p className={status ? `form-status ${status.kind === "error" ? "is-error" : "is-success"}` : "form-status"} role="status" aria-live="polite">
+      <p id="enquiry-result" className={status ? `form-status ${status.kind === "error" ? "is-error" : "is-success"}` : "form-status"} role="status" aria-live="polite">
         {status?.message ?? ""}
       </p>
       <p className="form-privacy">
