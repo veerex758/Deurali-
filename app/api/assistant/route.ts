@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { runDeuraliAgent } from "@/lib/gemini-agent";
 import { supabaseRpc, SupabaseRequestError } from "@/lib/supabase-rest";
+import { cleanVisitorMessage, hasExplicitContactConsent, isValidConversationId } from "@/lib/agent-policy.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const COOKIE_NAME = "deurali_chat_token";
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type StartConversation = { conversation_id: string; conversation_token: string };
 type Conversation = { status: string; context_state?: unknown };
@@ -44,11 +44,11 @@ export async function POST(request: Request) {
   }
 
   const body = input as Record<string, unknown>;
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-  if (!message || message.length > 2000) {
+  const message = cleanVisitorMessage(body.message);
+  if (!message) {
     return NextResponse.json({ error: "Please enter a message up to 2,000 characters." }, { status: 400 });
   }
-  const contactConsent = body.contact_consent === true;
+  const contactConsent = hasExplicitContactConsent(body.contact_consent);
   const jar = await cookies();
   const currentToken = jar.get(COOKIE_NAME)?.value;
   let conversationId = typeof body.conversation_id === "string" ? body.conversation_id : "";
@@ -57,7 +57,9 @@ export async function POST(request: Request) {
 
   try {
     if (!conversationId) {
-      const created = await supabaseRpc<StartConversation>("start_public_conversation", {});
+      const created = await supabaseRpc<StartConversation>("start_public_conversation", {
+        p_agent_secret: process.env.DEURALI_AGENT_SECRET
+      });
       if (!created?.conversation_id || !created?.conversation_token) {
         throw new Error("Could not start a conversation.");
       }
@@ -65,7 +67,7 @@ export async function POST(request: Request) {
       conversationToken = created.conversation_token;
       setNewToken = true;
     }
-    if (!uuidPattern.test(conversationId) || !uuidPattern.test(conversationToken)) {
+    if (!isValidConversationId(conversationId) || !isValidConversationId(conversationToken)) {
       return NextResponse.json({ error: "This chat session has expired. Start a new conversation." }, { status: 401 });
     }
 
