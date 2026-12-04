@@ -27,20 +27,20 @@ export default async function AdminFollowUpsPage() {
                 <article className="admin-followup" key={item.id}>
                   <div className="admin-followup-top">
                     <div>
-                      <span className={\`admin-status status-\${item.status}\`}>{item.status.replaceAll("_", " ")}</span>
-                      <span className={\`admin-priority priority-\${item.priority}\`}>{item.priority} priority</span>
+                      <span className={`admin-status status-${item.status}`}>{item.status.replaceAll("_", " ")}</span>
+                      <span className={`admin-priority priority-${item.priority}`}>{item.priority} priority</span>
                     </div>
                     <small>Created {formatDate(item.created_at)}</small>
                   </div>
                   <h2>{item.title}</h2>
                   <p>{item.notes || "No additional notes were provided."}</p>
-                  {lead ? <div className="admin-followup-customer"><b>{lead.full_name}</b><span>{lead.reference_code}</span><a href={\`mailto:\${lead.email}\`}>{lead.email}</a><a href={\`tel:\${lead.phone}\`}>{lead.phone}</a></div> : null}
+                  {lead ? <div className="admin-followup-customer"><b>{lead.full_name}</b><span>{lead.reference_code}</span><a href={`mailto:${lead.email}`}>{lead.email}</a><a href={`tel:${lead.phone}`}>{lead.phone}</a></div> : null}
                   <div className="admin-followup-bottom">
                     <span>Due: {formatDate(item.due_at)}</span>
                     <form action={updateFollowUpStatus}>
                       <input type="hidden" name="id" value={item.id} />
-                      <label className="visually-hidden" htmlFor={\`status-\${item.id}\`}>Update follow-up status</label>
-                      <select id={\`status-\${item.id}\`} name="status" defaultValue={item.status}>
+                      <label className="visually-hidden" htmlFor={`status-${item.id}`}>Update follow-up status</label>
+                      <select id={`status-${item.id}`} name="status" defaultValue={item.status}>
                         <option value="open">Open</option>
                         <option value="in_progress">In progress</option>
                         <option value="completed">Completed</option>
