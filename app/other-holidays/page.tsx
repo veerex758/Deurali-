@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
 import { holidayEnquiryCategories } from "@/lib/content";
+import TravelImage from "@/components/TravelImage";
+import Reveal from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "Other holiday enquiries",
@@ -12,7 +14,7 @@ export default function OtherHolidaysPage() {
   return (
     <>
       <section className="page-hero page-hero-holidays">
-        <div className="page-hero-image" role="img" aria-label="Coastal travel landscape" />
+        <TravelImage className="page-hero-image" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2000&q=85" alt="Coastal travel landscape" priority sizes="100vw" />
         <div className="page-hero-shade" />
         <div className="container page-hero-content">
           <span className="hero-kicker"><i /> MORE WAYS TO GET AWAY</span>
@@ -31,15 +33,17 @@ export default function OtherHolidaysPage() {
           />
           <div className="holiday-grid">
             {holidayEnquiryCategories.map((item) => (
-              <article className="holiday-card" key={item.title}>
-                <div className="holiday-image" style={{ backgroundImage: `url(${item.image})` }} role="img" aria-label={`${item.title} travel inspiration`} />
-                <div className="holiday-card-copy">
-                  <span>{item.label}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                  <Link href="/contact#general-enquiry" className="text-link">Ask about this <b>→</b></Link>
-                </div>
-              </article>
+              <Reveal className="editorial-card-reveal" key={item.title}>
+                <article className="holiday-card">
+                  <TravelImage className="holiday-image" src={item.image} alt={item.title + " travel inspiration"} sizes="(max-width: 760px) 100vw, 33vw" />
+                  <div className="holiday-card-copy">
+                    <span>{item.label}</span>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                    <Link href="/contact#general-enquiry" className="text-link">Ask about this <b>↗</b></Link>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
           <p className="editorial-note">Availability and services vary. Please contact the team to confirm what can currently be arranged.</p>
