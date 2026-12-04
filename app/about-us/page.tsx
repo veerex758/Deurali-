@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
 import { values } from "@/lib/content";
+import TravelImage from "@/components/TravelImage";
+import Reveal from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "About Deurali Travel",
@@ -12,7 +14,7 @@ export default function AboutPage() {
   return (
     <>
       <section className="page-hero page-hero-about">
-        <div className="page-hero-image" role="img" aria-label="Mountain peaks in natural light" />
+        <TravelImage className="page-hero-image" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85" alt="Mountain peaks in natural light" priority sizes="100vw" />
         <div className="page-hero-shade" />
         <div className="container page-hero-content">
           <span className="hero-kicker"><i /> OUR STORY · ESTABLISHED 2005</span>
@@ -40,11 +42,13 @@ export default function AboutPage() {
           <SectionHeading eyebrow="WHAT WE BELIEVE" title="The details make the difference." description="A service philosophy shaped around listening, clarity and human support." />
           <div className="values-grid">
             {values.map((value) => (
-              <article className="value-card" key={value.number}>
-                <span>{value.number}</span>
-                <h3>{value.title}</h3>
-                <p>{value.text}</p>
-              </article>
+              <Reveal className="value-card-reveal" key={value.number}>
+                <article className="value-card">
+                  <span>{value.number}</span>
+                  <h3>{value.title}</h3>
+                  <p>{value.text}</p>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
