@@ -1,20 +1,42 @@
 # Deurali Travel — private concept website
 
-Bespoke responsive concept based on Deurali Travel's published business profile and supplied logo.
+A bespoke, responsive concept for Deurali Travel, based on the agency's public business profile and the supplied Deurali logo.
 
 ## Stack
-- Next.js App Router, React, TypeScript
-- Custom responsive CSS design system
-- Supabase Postgres for enquiry storage (server-side only)
+- Next.js 16 App Router, React 19 and TypeScript
+- Deurali-specific responsive CSS design system
+- Supabase Postgres enquiry persistence (server-side only)
+- GitHub Actions for type-check, validation tests and production build
+- Vercel project owned by the gm3499741 team
 
-## Development
-Run `npm install`, `npm run dev`, `npm run typecheck`, and `npm run build`.
+## Local development
+```bash
+npm install
+npm run dev
+```
 
-## Deployment policy
-Vercel project belongs to the gm3499741 team. Only `main` is enabled for automatic Git deployments. All other branches are disabled in `vercel.json` and the primary Vercel project's ignored-build rule. Merge to main is the deployment gate.
+## Quality checks
+```bash
+npm run typecheck
+npm test
+npm run build
+```
 
-## Enquiries
-Review and run `supabase/schema.sql`, then configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel. Never expose the service role key to the browser. Until configured, the endpoint reports that the preview inbox is disconnected.
+## CI
+GitHub Actions runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. The workflow does not deploy. It checks TypeScript, the enquiry validation unit tests and a full Next.js production build.
 
-## Preview boundary
-This is a private concept, not an authorised live replacement. Do not connect Deurali's official domain, publish legal claims, send customer emails or collect real customer information until the business approves the content, privacy policy, processing arrangements and integrations. No invented fares, bookable packages, testimonials, opening hours or certification claims.
+## Vercel deployment policy
+Only `main` is enabled for Vercel Git deployments. Other branches are disabled in `vercel.json` and the primary Vercel project's ignored-build-step configuration. The secondary duplicate Vercel project is configured to ignore all Git builds. No Vercel deploy command exists in the GitHub Actions workflow.
+
+## Supabase enquiry setup
+1. Review `supabase/schema.sql` with the business owner.
+2. Apply it only to the approved Deurali Supabase project.
+3. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Vercel Preview/Production environment settings only after authorisation. Never expose the service-role key to the browser.
+4. Submit a clearly labelled test enquiry and verify its record in `public.leads`.
+
+Until credentials and the table are configured, the API returns a visible preview error and does not claim that an enquiry was saved.
+
+## Preview and client approval boundary
+This is a private concept preview, not an authorised replacement website. Do not attach Deurali's official domain, send customer emails, collect real customer information or publish legal/protection claims until the business approves the website copy, privacy notice, terms, data retention, processing arrangements and integrations.
+
+The site does not invent fares, ticket availability, bookable packages, customer testimonials, opening hours, email addresses or current regulatory credentials.
