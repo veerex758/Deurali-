@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
         <nav aria-label="Staff navigation">
           <Link href="/admin">Overview</Link>
           <Link href="/admin/leads">Enquiries</Link>
+          <Link href="/admin/follow-ups">Follow-ups</Link>
           <Link href="/contact">Public website</Link>
         </nav>
         <div className="admin-sidebar-bottom">
