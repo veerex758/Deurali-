@@ -134,7 +134,8 @@ The live Supabase migrations are mirrored in `supabase/migrations/` in their app
 - `20261204094737_protect_public_conversation_start.sql`
 - `20261204095411_add_verified_company_profile.sql`
 - `20261204191500_phase_6_7_operations_automation.sql`
+- `20261204193000_assign_automated_holiday_followups.sql`
 
-These were applied to the connected Deurali project on 4 December 2026. They establish the ten-table schema, RLS, protected RPCs, role bootstrap rules, approved seed information, business settings, email delivery tracking and automated holiday follow-up scheduling. The old single-file `supabase/schema.sql` is retained only as a pointer to these migrations; do not apply it.
+These were applied to the connected Deurali project on 4 December 2026. They establish the ten-table schema, RLS, protected RPCs, role bootstrap rules, approved seed information, business settings, email delivery tracking and automated holiday follow-up scheduling and team-owner assignment. The old single-file `supabase/schema.sql` is retained only as a pointer to these migrations; do not apply it.
 
 For a different Supabase project, apply the migrations in order, then provision a fresh random 32-byte `DEURALI_AGENT_SECRET`: store only its SHA-256 hex digest in `private.agent_config.secret_hash` and put the same plaintext secret in Vercel as an encrypted environment variable. Never reuse this project's server credential.
