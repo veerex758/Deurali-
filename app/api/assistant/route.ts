@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { runDeuraliAgent } from "@/lib/gemini-agent";
+import { runDeuraliAgent, GeminiApiError, GeminiTransportError } from "@/lib/gemini-agent";
 import { supabaseRpc, SupabaseRequestError } from "@/lib/supabase-rest";
 import { cleanVisitorMessage, hasExplicitContactConsent, isValidConversationId } from "@/lib/agent-policy.js";
 
@@ -59,6 +59,9 @@ export async function POST(request: Request) {
   let conversationToken = currentToken || "";
   let setNewToken = false;
 
+  const requestId = crypto.randomUUID();
+  let stage = "start_conversation";
+
   try {
     if (!conversationId) {
       const created = await supabaseRpc<StartConversation>("start_public_conversation", {
@@ -75,6 +78,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This chat session has expired. Start a new conversation." }, { status: 401 });
     }
 
+    stage = "load_conversation";
     const conversation = await supabaseRpc<Conversation>("agent_get_conversation", {
       p_agent_secret: process.env.DEURALI_AGENT_SECRET,
       p_conversation_id: conversationId,
@@ -88,12 +92,14 @@ export async function POST(request: Request) {
     const previousState = Array.isArray(conversation.context_state)
       ? conversation.context_state as Array<Record<string, unknown>>
       : [];
+    stage = "gemini_interaction";
     const result = await runDeuraliAgent(message, previousState, {
       conversationId,
       conversationToken,
       contactConsent
     });
 
+    stage = "save_turn";
     const saved = await supabaseRpc<{ ok?: boolean }>("agent_save_turn", {
       p_agent_secret: process.env.DEURALI_AGENT_SECRET,
       p_conversation_id: conversationId,
@@ -122,10 +128,17 @@ export async function POST(request: Request) {
     return response;
   } catch (error) {
     const status = error instanceof SupabaseRequestError ? error.status : 502;
+    const diagnostic = error instanceof GeminiApiError
+      ? { kind: "gemini_api", httpStatus: error.httpStatus, apiStatus: error.apiStatus, apiCode: error.apiCode, model: error.model }
+      : error instanceof GeminiTransportError
+        ? { kind: "gemini_transport", reason: error.reason, model: error.model }
+        : { kind: error instanceof SupabaseRequestError ? "supabase" : "unexpected", errorName: error instanceof Error ? error.name : "UnknownError" };
+    console.error("[deurali-assistant] request_failed", JSON.stringify({ requestId, stage, ...diagnostic }));
     return NextResponse.json({
       error: status === 503
         ? "The assistant database is not configured yet. Please use the enquiry form or contact the Deurali team."
-        : "I couldn't complete that message just now. Please try again or use the enquiry form."
+        : "I couldn't complete that message just now. Please try again or use the enquiry form.",
+      request_id: requestId
     }, { status });
   }
 }
