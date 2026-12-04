@@ -84,3 +84,21 @@
 .admin-auth-note{font-size:9px!important;color:#92998f!important;margin-top:20px}
 @media(max-width:850px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:static;height:auto;padding:14px 18px}.admin-brand{padding:0 0 13px}.admin-sidebar nav{flex-direction:row;padding-top:12px}.admin-sidebar nav a{padding:9px 10px}.admin-sidebar-bottom{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}.admin-user{flex:1;border:0;padding:0}.admin-signout{width:auto;padding:9px 12px}.admin-main{padding:25px 18px}}
 @media(max-width:560px){.admin-stat-grid{grid-template-columns:1fr;gap:10px}.admin-stat-grid article{padding:16px}.admin-stat-grid article strong{font-size:31px}.admin-panel{padding:16px 12px}.admin-heading{align-items:flex-start;flex-direction:column}.admin-auth-card{padding:29px 23px}.admin-panel-heading{align-items:flex-start;flex-direction:column}}
+
+
+.admin-followups{display:grid;gap:14px}
+.admin-followup{border:1px solid #e8e8df;padding:18px;background:#fffefa}
+.admin-followup-top,.admin-followup-top>div,.admin-followup-bottom,.admin-followup-bottom form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-followup-top>small,.admin-followup-bottom>span{font-size:9px;color:#899188}
+.admin-priority{font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#737b73;padding:4px 8px;background:#f0efe8;border-radius:20px}
+.priority-high,.priority-urgent{background:#f5e8e3;color:#904c3e}
+.admin-followup h2{font-family:var(--serif);font-size:23px;font-weight:500;color:var(--forest);margin:12px 0 5px}
+.admin-followup>p{font-size:11px;line-height:1.7;color:#747e74;margin:0 0 12px}
+.admin-followup-customer{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;padding:10px;background:#f4f3ed;font-size:9px}
+.admin-followup-customer b{color:var(--forest)}
+.admin-followup-customer span{color:#879087}
+.admin-followup-customer a{color:var(--emerald)}
+.admin-followup-bottom{margin-top:14px;flex-wrap:wrap}
+.admin-followup-bottom form select{padding:8px 10px;border:1px solid #dce0d8;background:#fbfaf6;font-size:10px;color:#303b33}
+.admin-followup-bottom form button{padding:8px 12px;background:var(--forest);color:white;border:0;font-size:9px;cursor:pointer}
+@media(max-width:560px){.admin-followup-top,.admin-followup-bottom{align-items:flex-start;flex-direction:column}.admin-followup-bottom form{width:100%;justify-content:flex-start}.admin-followup-bottom form select{flex:1;min-width:0}}
