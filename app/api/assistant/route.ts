@@ -129,7 +129,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const status = error instanceof SupabaseRequestError ? error.status : 502;
     const diagnostic = error instanceof GeminiApiError
-      ? { kind: "gemini_api", httpStatus: error.httpStatus, apiStatus: error.apiStatus, apiCode: error.apiCode, model: error.model }
+      ? { kind: "gemini_api", httpStatus: error.httpStatus, apiStatus: error.apiStatus, apiCode: error.apiCode, apiMessage: error.apiMessage, model: error.model }
       : error instanceof GeminiTransportError
         ? { kind: "gemini_transport", reason: error.reason, model: error.model }
         : { kind: error instanceof SupabaseRequestError ? "supabase" : "unexpected", errorName: error instanceof Error ? error.name : "UnknownError" };
