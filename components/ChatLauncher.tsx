@@ -88,7 +88,7 @@ export default function ChatLauncher() {
           <div className="chat-guardrail"><span aria-hidden="true">●</span> Verified service information · No live fares or booking confirmations</div>
           <div className="chat-transcript" ref={transcriptRef} aria-live="polite" aria-label="Conversation">
             {messages.map((item, index) => (
-              <div className={\`chat-bubble \${item.role === "user" ? "chat-bubble-user" : "chat-bubble-assistant"}\`} key={index}>{item.text}</div>
+              <div className={`chat-bubble ${item.role === "user" ? "chat-bubble-user" : "chat-bubble-assistant"}`} key={index}>{item.text}</div>
             ))}
             {busy ? <div className="chat-bubble chat-bubble-assistant chat-typing">Deurali is thinking…</div> : null}
           </div>
