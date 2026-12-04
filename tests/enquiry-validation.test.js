@@ -59,3 +59,56 @@ test("rejects a filled honeypot field", () => {
   const result = validateEnquiry({ ...base, website: "spam" }, { today: "2026-12-04" });
   assert.equal(result.ok, false);
 });
+
+
+test("accepts a valid holiday enquiry without flight-only fields", () => {
+  const result = validateEnquiry({
+    enquiry_type: "holiday",
+    name: "Alex Traveller",
+    email: "alex@example.com",
+    phone: "+44 7700 900123",
+    contact_consent: "yes",
+    interest: "Nepal",
+    message: "Culture and nature"
+  }, { today: "2026-12-04" });
+
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.equal(result.data.enquiry_type, "holiday");
+    assert.equal(result.data.interest, "Nepal");
+  }
+});
+
+test("accepts a valid general contact enquiry", () => {
+  const result = validateEnquiry({
+    enquiry_type: "general",
+    name: "Alex Traveller",
+    email: "alex@example.com",
+    phone: "+44 7700 900123",
+    contact_consent: "yes",
+    interest: "General enquiry"
+  }, { today: "2026-12-04" });
+
+  assert.equal(result.ok, true);
+  if (result.ok) assert.equal(result.data.enquiry_type, "general");
+});
+
+test("rejects invalid calendar dates and malformed phone numbers", () => {
+  assert.equal(validateEnquiry({ ...base, departure_date: "2027-02-30" }, { today: "2026-12-04" }).ok, false);
+  assert.equal(validateEnquiry({ ...base, phone: "phone-me" }, { today: "2026-12-04" }).ok, false);
+});
+
+test("rejects passenger totals above nine even when individual counts are in range", () => {
+  const result = validateEnquiry({
+    ...base,
+    adults: "5",
+    children: "3",
+    infants: "2"
+  }, { today: "2026-12-04" });
+  assert.equal(result.ok, false);
+});
+
+test("rejects unsupported enquiry types and non-object input", () => {
+  assert.equal(validateEnquiry({ ...base, enquiry_type: "booking" }, { today: "2026-12-04" }).ok, false);
+  assert.equal(validateEnquiry(null, { today: "2026-12-04" }).ok, false);
+});
