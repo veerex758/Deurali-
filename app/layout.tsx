@@ -4,6 +4,7 @@ import "./phase-4-5.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChatLauncher from "@/components/ChatLauncher";
+import ConditionalPublicChrome from "@/components/ConditionalPublicChrome";
 
 export const metadata: Metadata = {
   title: {
@@ -35,10 +36,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-GB">
       <body>
         <div className="site-shell">
-          <SiteHeader />
+          <ConditionalPublicChrome><SiteHeader /><ChatLauncher /></ConditionalPublicChrome>
           <main id="main-content" className="site-main" tabIndex={-1}>{children}</main>
-          <SiteFooter />
-          <ChatLauncher />
+          <ConditionalPublicChrome><SiteFooter /></ConditionalPublicChrome>
         </div>
       </body>
     </html>
