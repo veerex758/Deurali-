@@ -108,7 +108,11 @@ test("rejects passenger totals above nine even when individual counts are in ran
   assert.equal(result.ok, false);
 });
 
-test("rejects unsupported enquiry types and non-object input", () => {
+test("rejects unsupported enquiry types and non-object input without throwing", () => {
   assert.equal(validateEnquiry({ ...base, enquiry_type: "booking" }, { today: "2026-12-04" }).ok, false);
-  assert.equal(validateEnquiry(null, { today: "2026-12-04" }).ok, false);
+  for (const value of [null, undefined, "not-an-object", 42, [], false]) {
+    const result = validateEnquiry(value, { today: "2026-12-04" });
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.match(result.error, /valid enquiry form/i);
+  }
 });
