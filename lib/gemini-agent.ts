@@ -1,5 +1,6 @@
 import { supabaseGet, supabaseRpc } from "@/lib/supabase-rest";
 import { isAllowedAgentTool } from "@/lib/agent-policy.js";
+import { runLeadAutomation } from "@/lib/lead-automation";
 
 export type AgentContext = {
   conversationId: string;
@@ -176,13 +177,36 @@ async function runTool(name: string, args: Record<string, unknown>, context: Age
       message: safeString(args.message, 4000),
       qualification_notes: safeString(args.qualification_notes, 2000)
     };
-    return await supabaseRpc("agent_create_lead", {
+    const saved = await supabaseRpc<{ ok?: boolean; lead_id?: string; reference_code?: string; qualification_score?: number }>("agent_create_lead", {
       p_agent_secret: process.env.DEURALI_AGENT_SECRET,
       p_conversation_id: context.conversationId,
       p_conversation_token: context.conversationToken,
       p_enquiry: enquiry,
       p_contact_consent: true
     });
+    if (saved?.ok && saved.lead_id && saved.reference_code) {
+      try {
+        await runLeadAutomation({
+          id: saved.lead_id,
+          reference_code: saved.reference_code,
+          enquiry_type: enquiry.enquiry_type as "flight" | "holiday" | "general",
+          full_name: enquiry.full_name,
+          email: enquiry.email,
+          phone: enquiry.phone,
+          origin: enquiry.origin,
+          destination: enquiry.destination,
+          departure_date: enquiry.departure_date,
+          return_date: enquiry.return_date,
+          holiday_destination: enquiry.holiday_destination,
+          travel_window: enquiry.travel_window,
+          qualification_score: saved.qualification_score ?? 0,
+          source: "ai_assistant"
+        });
+      } catch {
+        // Keep the saved lead successful even if email delivery needs a retry.
+      }
+    }
+    return saved;
   }
 
   if (name === "escalate_to_staff") {
