@@ -20,12 +20,12 @@ function getConfig() {
 export async function supabaseRpc<T = unknown>(name: string, args: Record<string, unknown>): Promise<T> {
   if (!/^[a-z_]+$/.test(name)) throw new Error("Invalid database function name.");
   const { url, key } = getConfig();
-  const response = await fetch(\`\${url}/rest/v1/rpc/\${name}\`, {
+  const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
     method: "POST",
     cache: "no-store",
     headers: {
       apikey: key,
-      Authorization: \`Bearer \${key}\`,
+      Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
       Accept: "application/json"
     },
@@ -50,10 +50,10 @@ export async function supabaseRpc<T = unknown>(name: string, args: Record<string
 export async function supabaseGet<T = unknown>(resource: string): Promise<T> {
   if (!/^[a-z_]+(?:\?.*)?$/.test(resource)) throw new Error("Invalid database resource.");
   const { url, key } = getConfig();
-  const response = await fetch(\`\${url}/rest/v1/\${resource}\`, {
+  const response = await fetch(`${url}/rest/v1/${resource}`, {
     method: "GET",
     cache: "no-store",
-    headers: { apikey: key, Authorization: \`Bearer \${key}\`, Accept: "application/json" }
+    headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" }
   });
   if (!response.ok) throw new SupabaseRequestError("Approved company information is temporarily unavailable.");
   return await response.json() as T;
