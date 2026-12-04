@@ -1,0 +1,131 @@
+/* Phase 8 — refined motion, image handling and conversion details */
+.page-transition{min-height:100%;animation:deurali-page-enter .42s cubic-bezier(.2,.7,.2,1) both}
+@keyframes deurali-page-enter{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.motion-ready .reveal{opacity:0;transform:translateY(22px);transition:opacity .72s cubic-bezier(.2,.7,.2,1),transform .72s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms)}
+.motion-ready .reveal.is-visible{opacity:1;transform:translateY(0)}
+.travel-image{position:relative;display:block;overflow:hidden;background:#e7e5da}
+.travel-image img{transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+.hero-image,.page-hero-image{background-image:none!important}
+.hero-image img,.page-hero-image img{object-fit:cover}
+.destination-photo{background-image:none!important}
+.destination-card .destination-photo img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.destination-card:hover .destination-photo img{transform:scale(1.055)}
+.destination-card{height:100%;min-height:100%;transition:box-shadow .35s ease,transform .35s ease}
+.destination-card:focus-visible{outline-offset:-5px}
+.destination-card:hover{box-shadow:0 18px 44px rgba(4,31,22,.2)}
+.destination-reveal{height:100%;min-height:200px}
+.destination-reveal-0{grid-row:span 2}
+.feature-photo{background:none!important;overflow:hidden}
+.feature-photo-image{position:absolute;inset:0;z-index:0;width:100%;height:100%}
+.feature-photo:after{z-index:1;pointer-events:none}
+.feature-photo>span{z-index:2}
+.nepal-place-image,.holiday-image{background-image:none!important;position:relative;overflow:hidden}
+.nepal-place-image{border-radius:2px}
+.nepal-place,.holiday-card{height:100%}
+.nepal-place{display:flex;flex-direction:column}
+.nepal-place p{flex:1}
+.holiday-card{display:flex;flex-direction:column;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+.holiday-card:hover{transform:translateY(-5px);box-shadow:0 20px 48px rgba(18,35,25,.11);border-color:rgba(14,45,32,.18)}
+.holiday-image img,.nepal-place-image img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.holiday-card:hover .holiday-image img,.nepal-place:hover .nepal-place-image img{transform:scale(1.04)}
+.holiday-card-copy{display:flex;flex-direction:column;flex:1;align-items:flex-start}
+.holiday-card-copy .text-link{margin-top:auto}
+.nepal-place .text-link{align-self:flex-start;margin-top:8px}
+.value-card{height:100%;transition:transform .3s ease,box-shadow .3s ease}
+.value-card:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(18,35,25,.08)}
+.value-card-reveal,.editorial-card-reveal{height:100%}
+.editorial-card-reveal{min-width:0}
+.feature-grid{align-items:center}
+.enquiry-steps{background:var(--ivory)}
+.enquiry-steps-heading{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px 80px;margin-bottom:42px}
+.enquiry-steps-heading .eyebrow{grid-column:1/-1}
+.enquiry-steps-heading h2{font-family:var(--serif);font-size:clamp(40px,4.8vw,60px);font-weight:500;letter-spacing:-.05em;line-height:1.1;color:var(--forest);margin:2px 0 0}
+.enquiry-steps-heading h2 em{color:var(--emerald)}
+.enquiry-steps-heading>p{max-width:420px;font-size:13px;line-height:1.9;color:#69736a;margin:0 0 5px}
+.enquiry-step-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.enquiry-step{position:relative;min-height:225px;padding:28px 26px;background:var(--white);border-top:2px solid var(--gold)}
+.enquiry-step>span{font-family:var(--serif);font-size:17px;color:var(--emerald)}
+.enquiry-step h3{font-family:var(--serif);font-size:24px;line-height:1.2;font-weight:500;color:var(--forest);margin:18px 0 10px}
+.enquiry-step p{font-size:11px;line-height:1.85;color:#6d766e;margin:0}
+.enquiry-steps-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:25px}
+.enquiry-steps-footer p{font-size:10px;color:#737d73;margin:0}
+.enquiry-steps-footer p b{color:var(--forest)}
+.enquiry-steps-footer .text-link{white-space:nowrap}
+.enquiry-form{transition:opacity .2s ease}
+.enquiry-form.is-submitting{opacity:.84}
+.form-submit{min-width:172px;position:relative}
+.form-submit:disabled{padding-right:45px}
+.form-submit:disabled:after{content:"";position:absolute;right:17px;width:12px;height:12px;border:1px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:deurali-spin .7s linear infinite}
+@keyframes deurali-spin{to{transform:rotate(360deg)}}
+.form-status{min-height:1.5em;padding:0;margin:10px 0 0;font-size:11px;line-height:1.6}
+.form-status.is-error{padding:10px 12px;background:#faeeeb;border-left:2px solid #ae554a;color:#8a3e35}
+.form-status.is-success{padding:10px 12px;background:#e9f2e9;border-left:2px solid var(--emerald);color:#245f3a}
+.form-grid input:invalid:not(:placeholder-shown){border-color:#bd7778}
+.enquiry-form:has(input:focus-visible) .form-submit{box-shadow:0 5px 18px rgba(7,59,44,.13)}
+.faq-item{padding:0}
+.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:20px;cursor:pointer;list-style:none;padding:22px 2px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary span{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--forest);line-height:1.35}
+.faq-item summary b{display:grid;place-items:center;width:28px;height:28px;flex-shrink:0;border:1px solid rgba(7,59,44,.2);border-radius:50%;font-size:17px;font-weight:400;color:var(--emerald);transition:transform .25s,background .25s,color .25s}
+.faq-item[open] summary b{transform:rotate(45deg);background:var(--forest);color:white}
+.faq-item p{max-width:790px;padding:0 40px 20px 2px;animation:faq-open .25s ease both}
+@keyframes faq-open{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.admin-empty{display:flex;align-items:center;gap:12px;padding:20px 18px;background:#f7f6f0;border:1px dashed #d8d9cf;border-radius:4px;color:#778176}
+.admin-empty:before{content:"";width:7px;height:7px;flex-shrink:0;border-radius:50%;background:var(--gold)}
+.loading-stage{min-height:65vh;display:grid;place-items:center;padding:70px 20px;background:var(--paper)}
+.loading-stage-inner{width:min(780px,100%)}
+.loading-kicker{display:flex;align-items:center;gap:9px;color:var(--emerald);font-size:9px;font-weight:700;letter-spacing:.18em}
+.loading-kicker i{width:6px;height:6px;background:var(--gold);border-radius:50%}
+.loading-title-skeleton,.loading-copy-skeleton,.loading-card-grid span{background:linear-gradient(100deg,#e8e6dc 20%,#f3f1e8 40%,#e8e6dc 60%);background-size:220% 100%;animation:deurali-shimmer 1.45s ease-in-out infinite}
+.loading-title-skeleton{width:min(560px,90%);height:58px;margin:28px 0 19px}
+.loading-copy-skeleton{width:min(470px,90%);height:11px;margin:10px 0}
+.loading-copy-skeleton.short{width:min(320px,65%)}
+.loading-card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:48px}
+.loading-card-grid span{height:150px}
+@keyframes deurali-shimmer{0%{background-position:100% 0}100%{background-position:-120% 0}}
+.nav-backdrop{display:none}
+.enquiry-form button,.nav-cta,.button,.text-link,.footer-link{touch-action:manipulation}
+.text-link{transition:color .2s,border-color .2s,gap .2s}
+.text-link:hover{color:var(--emerald);gap:21px}
+.nav-cta:focus-visible,.button:focus-visible{outline-offset:4px}
+.skip-link{transition:top .2s ease}
+@media(max-width:1050px){
+  .enquiry-steps-heading{gap:10px 45px}
+}
+@media(max-width:760px){
+  .site-header{z-index:70}
+  .menu-toggle{position:relative;z-index:72;border-radius:50%;background:rgba(7,59,44,.04)}
+  .menu-toggle:focus-visible{outline-offset:2px}
+  .nav-backdrop{display:block;position:fixed;inset:106px 0 0;z-index:69;border:0;background:rgba(3,24,18,.28);backdrop-filter:blur(2px)}
+  .primary-nav,.primary-nav.is-open{position:fixed;top:106px;left:0;right:0;z-index:71;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:12px 20px 22px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 18px 28px rgba(0,0,0,.1);max-height:calc(100dvh - 106px);overflow:auto;overscroll-behavior:contain;transform:translateY(-9px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .22s ease,visibility .22s}
+  .primary-nav.is-open{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}
+  .primary-nav .nav-link{padding:14px 3px;font-size:13px;border-bottom:1px solid var(--line)}
+  .primary-nav .nav-link.active:after{display:none}
+  .primary-nav .nav-cta{margin-top:15px;text-align:center;padding:15px}
+  .enquiry-steps-heading{grid-template-columns:1fr;gap:12px;margin-bottom:25px}
+  .enquiry-steps-heading .eyebrow{grid-column:auto}
+  .enquiry-step-grid{grid-template-columns:1fr;gap:10px}
+  .enquiry-step{min-height:0;padding:22px}
+  .enquiry-step h3{margin:10px 0 7px;font-size:22px}
+  .enquiry-steps-footer{align-items:flex-start;flex-direction:column}
+  .faq-item summary{padding:18px 1px}
+  .faq-item summary span{font-size:19px}
+  .faq-item p{padding:0 8px 18px 1px}
+  .loading-card-grid{gap:8px;margin-top:35px}
+  .loading-card-grid span{height:95px}
+  .loading-title-skeleton{height:43px}
+}
+@media(max-width:420px){
+  .brand-name{font-size:20px}
+  .brand-symbol{width:34px;height:34px}
+  .utility-inner>span{letter-spacing:.05em}
+  .enquiry-steps-footer .text-link{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  .page-transition{animation:none}
+  .motion-ready .reveal,.motion-ready .reveal.is-visible{opacity:1;transform:none;transition:none}
+  .travel-image img,.destination-card,.holiday-card,.value-card,.faq-item summary b{transition:none}
+  .loading-title-skeleton,.loading-copy-skeleton,.loading-card-grid span,.form-submit:disabled:after{animation:none}
+  .faq-item p{animation:none}
+  html{scroll-behavior:auto}
+}
