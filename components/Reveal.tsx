@@ -18,17 +18,43 @@ export default function Reveal({ children, className = "", delay = 0 }: RevealPr
       return;
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.unobserve(entry.target);
-        }
+    let revealed = false;
+    let observer: IntersectionObserver | null = null;
+
+    const reveal = () => {
+      if (revealed) return;
+      const bounds = node.getBoundingClientRect();
+      const inViewport =
+        bounds.bottom > 0 &&
+        bounds.right > 0 &&
+        bounds.top < window.innerHeight &&
+        bounds.left < window.innerWidth;
+
+      if (inViewport) {
+        revealed = true;
+        setVisible(true);
+        observer?.unobserve(node);
+        window.removeEventListener("scroll", reveal);
+        window.removeEventListener("resize", reveal);
       }
-    }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
+    };
+
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting || entry.intersectionRatio > 0)) {
+        reveal();
+      }
+    }, { threshold: 0, rootMargin: "0px" });
 
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", reveal, { passive: true });
+    window.addEventListener("resize", reveal, { passive: true });
+    reveal();
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("scroll", reveal);
+      window.removeEventListener("resize", reveal);
+    };
   }, []);
 
   const style = { "--reveal-delay": String(Math.max(0, Math.min(delay, 500))) + "ms" } as CSSProperties;
