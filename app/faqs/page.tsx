@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
+import TravelImage from "@/components/TravelImage";
 
 export const metadata: Metadata = {
   title: "Frequently asked questions",
@@ -38,7 +39,7 @@ export default function FaqPage() {
   return (
     <>
       <section className="page-hero page-hero-about">
-        <div className="page-hero-image" />
+        <TravelImage className="page-hero-image" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85" alt="Mountain peaks in natural light" priority sizes="100vw" />
         <div className="page-hero-shade" />
         <div className="container page-hero-content">
           <span className="hero-kicker"><i /> A FEW HELPFUL ANSWERS</span>
@@ -51,10 +52,10 @@ export default function FaqPage() {
           <SectionHeading eyebrow="FREQUENTLY ASKED QUESTIONS" title="Start with the essentials." description="These answers describe the capabilities of this concept preview and the services currently stated on Deurali's public website." />
           <div className="faq-list">
             {questions.map((item) => (
-              <article className="faq-item" key={item.question}>
-                <h3>{item.question}</h3>
+              <details className="faq-item" key={item.question}>
+                <summary><span>{item.question}</span><b aria-hidden="true">+</b></summary>
                 <p>{item.answer}</p>
-              </article>
+              </details>
             ))}
           </div>
           <div className="page-bottom-cta">
