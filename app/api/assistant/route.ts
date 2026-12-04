@@ -35,7 +35,11 @@ export async function POST(request: Request) {
 
   let input: unknown;
   try {
-    input = await request.json();
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 20_000) {
+      return NextResponse.json({ error: "This request is too large. Please shorten it." }, { status: 413 });
+    }
+    input = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "Please send a valid message." }, { status: 400 });
   }
