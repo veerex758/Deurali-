@@ -1,4 +1,5 @@
 import { supabaseGet, supabaseRpc } from "@/lib/supabase-rest";
+import { isAllowedAgentTool } from "@/lib/agent-policy.js";
 
 export type AgentContext = {
   conversationId: string;
@@ -111,6 +112,7 @@ function safeString(value: unknown, max = 2000) {
 }
 
 async function runTool(name: string, args: Record<string, unknown>, context: AgentContext) {
+  if (!isAllowedAgentTool(name)) return { ok: false, error: "That action is not approved." };
   if (name === "search_verified_services") {
     const category = ["flight", "holiday", "general"].includes(String(args.category)) ? String(args.category) : null;
     const filter = category ? \`&category=eq.\${encodeURIComponent(category)}\` : "";
