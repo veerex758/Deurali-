@@ -40,3 +40,13 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Install Chromium for browser QA
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser and mobile regression tests
+        env:
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+          NEXT_PUBLIC_SUPABASE_URL: https://umlmnguvghqgryfeudmr.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_-YjHPt32HytNkjtZYORkWA_mAUPbpSG
+        run: npm run test:e2e
