@@ -40,3 +40,6 @@
 .faq-item p{color:#667067;font-size:13px;line-height:1.9;margin:0;max-width:800px}
 .page-bottom-cta{margin-top:35px}
 @media(max-width:760px){.privacy-panel,.terms-panel{padding:22px 18px}.privacy-panel h2,.terms-panel h2{font-size:25px}.faq-item{padding:18px 0}}
+
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.section-title{font-family:var(--serif);font-size:clamp(38px,4.4vw,57px);font-weight:500;letter-spacing:-.045em;line-height:1.12;color:var(--forest);margin:18px 0 24px}
