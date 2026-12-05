@@ -1,4 +1,5 @@
 import NovaChat from "./nova-chat";
+import NovaChatTrigger from "./nova-chat-trigger";
 
 const trips = [
   { name: "Maldives", type: "ISLAND ESCAPES", detail: "Slow mornings, turquoise water and private-island inspiration.", image: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1000&q=85", price: "A little further from ordinary" },
@@ -43,7 +44,7 @@ export default function NovaVoyagePage() {
           <div className="nova-note-copy"><span className="nova-eyebrow"><i/> A MORE THOUGHTFUL KIND OF TRAVEL</span><h2>Every great trip<br/>starts with <em>you.</em></h2><p>Your pace. Your people. Your version of the world. Tell us what you have in mind and let’s shape the next step together.</p><a className="nova-button nova-button-light" href="#contact">Start planning <span>↗</span></a></div>
         </section>
 
-        <section className="nova-contact" id="contact"><div><span className="nova-eyebrow nova-eyebrow-dark"><i/> HAVE A PLACE IN MIND?</span><h2>Let’s make room<br/>for <em>somewhere new.</em></h2><p>Chat with the NovaVoyage demo assistant to explore destinations and shape a travel enquiry.</p></div><div className="nova-contact-action"><span className="nova-contact-orb">✳</span><b>Your travel conversation starts here.</b><p>Ask about destinations, trip ideas or what details to prepare.</p><button type="button" onClick={() => window.dispatchEvent(new Event("novavoyage:open-chat"))}>Chat with NovaVoyage <span>↗</span></button></div></section>
+        <section className="nova-contact" id="contact"><div><span className="nova-eyebrow nova-eyebrow-dark"><i/> HAVE A PLACE IN MIND?</span><h2>Let’s make room<br/>for <em>somewhere new.</em></h2><p>Chat with the NovaVoyage demo assistant to explore destinations and shape a travel enquiry.</p></div><div className="nova-contact-action"><span className="nova-contact-orb">✳</span><b>Your travel conversation starts here.</b><p>Ask about destinations, trip ideas or what details to prepare.</p><NovaChatTrigger /></div></section>
       </main>
 
       <footer className="nova-footer"><a className="nova-brand nova-brand-footer" href="/novavoyage"><span className="nova-mark">N</span><span>nova<span>voyage</span><small>TRAVEL, CURATED AROUND YOU</small></span></a><p>Concept travel experience · Demo brand by Rexnora</p><span>© 2026 NovaVoyage · Fictional demonstration</span></footer>
