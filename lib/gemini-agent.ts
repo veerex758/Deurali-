@@ -114,7 +114,8 @@ export class GeminiApiError extends Error {
     readonly apiStatus: string,
     readonly apiCode: number | null,
     readonly apiMessage: string,
-    readonly model: string
+    readonly model: string,
+    readonly safeToFallback = true
   ) {
     super("Gemini API request failed.");
     this.name = "GeminiApiError";
@@ -122,7 +123,7 @@ export class GeminiApiError extends Error {
 }
 
 export class GeminiTransportError extends Error {
-  constructor(readonly reason: "timeout" | "network", readonly model: string) {
+  constructor(readonly reason: "timeout" | "network", readonly model: string, readonly safeToFallback = true) {
     super("Gemini API transport failed.");
     this.name = "GeminiTransportError";
   }
@@ -279,6 +280,7 @@ async function runGeminiAgent(
   }];
 
   let finalText = "";
+  let toolsExecuted = false;
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   for (let turn = 0; turn < 5; turn += 1) {
     let response: Response;
@@ -302,13 +304,13 @@ async function runGeminiAgent(
       });
     } catch (error) {
       const reason = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "timeout" : "network";
-      throw new GeminiTransportError(reason, model);
+      throw new GeminiTransportError(reason, model, !toolsExecuted);
     }
 
     if (!response.ok) {
       const payload = await response.json().catch(() => null) as unknown;
       const details = readGoogleError(payload);
-      throw new GeminiApiError(response.status, details.apiStatus ?? "UNKNOWN", details.apiCode ?? null, details.apiMessage ?? "No provider message supplied", model);
+      throw new GeminiApiError(response.status, details.apiStatus ?? "UNKNOWN", details.apiCode ?? null, details.apiMessage ?? "No provider message supplied", model, !toolsExecuted);
     }
     const interaction = await response.json() as { steps?: InteractionStep[]; output_text?: string };
     const steps = Array.isArray(interaction.steps) ? interaction.steps : [];
@@ -321,6 +323,7 @@ async function runGeminiAgent(
     }
 
     for (const call of calls) {
+      toolsExecuted = true;
       let result: unknown;
       try {
         result = await runTool(call.name, call.arguments ?? {}, context);
@@ -525,7 +528,7 @@ export async function runDeuraliAgent(
       return await runGeminiAgent(message, previousState, context);
     } catch (error) {
       if (!(error instanceof GeminiApiError) && !(error instanceof GeminiTransportError)) throw error;
-      if (!process.env.GROQ_API_KEY) throw error;
+      if (!error.safeToFallback || !process.env.GROQ_API_KEY) throw error;
       console.warn("[deurali-assistant] switching_provider", JSON.stringify({
         from: "gemini",
         to: "groq",
