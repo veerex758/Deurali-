@@ -7,7 +7,7 @@ export default async function ConversationDetailPage({params}:{params:Promise<{i
   const {id}=await params;if(!uuidPattern.test(id)) notFound();
   const {supabase}=await requireStaff();
   const [{data:conversation},{data:messages,error}]=await Promise.all([
-    supabase.from("conversations").select("id,status,channel,created_at,last_message_at,lead:leads(reference_code,full_name,email,phone)").eq("id",id).maybeSingle(),
+    supabase.from("conversations").select("id,status,channel,created_at,last_message_at,lead:leads!conversations_lead_id_fkey(reference_code,full_name,email,phone)").eq("id",id).maybeSingle(),
     supabase.from("messages").select("id,role,content,created_at,tool_name").eq("conversation_id",id).order("created_at")
   ]);
   if(!conversation) notFound();
