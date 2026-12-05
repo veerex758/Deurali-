@@ -4,7 +4,7 @@ A bespoke, responsive concept for Deurali Travel, based on the agency's public b
 
 ## Stack
 - Next.js 16 App Router, React 19 and TypeScript
-- Gemini Interactions API with a server-side allowlist of four controlled tools
+- Groq primary with Gemini fallback, using a server-side allowlist of four controlled tools
 - Supabase Postgres, Auth, Row Level Security and server-side RPCs
 - GitHub Actions for TypeScript checks, enquiry validation and production build
 - Vercel project owned by the gm3499741 team
@@ -33,12 +33,14 @@ The following are configured on the primary Vercel project `deurali-` (productio
 | `SUPABASE_URL` | Server-side Supabase REST URL |
 | `SUPABASE_PUBLISHABLE_KEY` | Server-side publishable key for controlled server requests |
 | `DEURALI_AGENT_SECRET` | Encrypted server-only credential for protected database functions |
-| `GEMINI_API_KEY` | Google AI Studio key; required before the AI assistant can respond |
-| `GEMINI_MODEL` | Optional model override; defaults to `gemini-3.8-flash` |
+| `GROQ_API_KEY` | Groq key; primary AI provider |
+| `GROQ_MODEL` | Optional Groq model override; defaults to `openai/gpt-oss-120b` |
+| `GEMINI_API_KEY` | Google AI Studio key; fallback AI provider |
+| `GEMINI_MODEL` | Optional Gemini model override; defaults to `gemini-3.8-flash` |
 | `RESEND_API_KEY` | Encrypted server-only Resend API key for transactional email |
 | `RESEND_FROM_EMAIL` | Sender address on a domain verified in Resend |
 
-The Supabase variables and encrypted agent credential are already set on the primary Vercel project. `GEMINI_API_KEY` has not been supplied, so the assistant API returns a clear 503 response instead of pretending it is active. Add the Gemini key as an encrypted Vercel environment variable to activate it.
+The Supabase variables and encrypted agent credential are already set on the primary Vercel project. Add both provider keys as encrypted Vercel environment variables. Groq is attempted first; Gemini is used if Groq is unavailable or fails before any database-changing tool action. If Groq is not configured, Gemini can run on its own.
 
 ## Supabase database
 
