@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { runDeuraliAgent, GeminiApiError, GeminiTransportError } from "@/lib/gemini-agent";
+import { runDeuraliAgent, GeminiApiError, GeminiTransportError, GroqApiError, GroqTransportError } from "@/lib/gemini-agent";
 import { supabaseRpc, SupabaseRequestError } from "@/lib/supabase-rest";
 import { cleanVisitorMessage, hasExplicitContactConsent, isValidConversationId } from "@/lib/agent-policy.js";
 
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > 20_000) return NextResponse.json({ error: "Please shorten your message." }, { status: 413 });
-  if (!process.env.GEMINI_API_KEY) {
+  if (!process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY) {
     return NextResponse.json({ error: "The travel assistant is being connected. Please use the enquiry form or contact the Deurali team." }, { status: 503 });
   }
   if (!process.env.DEURALI_AGENT_SECRET) {
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     const previousState = Array.isArray(conversation.context_state)
       ? conversation.context_state as Array<Record<string, unknown>>
       : [];
-    stage = "gemini_interaction";
+    stage = "ai_provider_interaction";
     const result = await runDeuraliAgent(message, previousState, {
       conversationId,
       conversationToken,
@@ -128,11 +128,15 @@ export async function POST(request: Request) {
     return response;
   } catch (error) {
     const status = error instanceof SupabaseRequestError ? error.status : 502;
-    const diagnostic = error instanceof GeminiApiError
-      ? { kind: "gemini_api", httpStatus: error.httpStatus, apiStatus: error.apiStatus, apiCode: error.apiCode, apiMessage: error.apiMessage, model: error.model }
-      : error instanceof GeminiTransportError
-        ? { kind: "gemini_transport", reason: error.reason, model: error.model }
-        : { kind: error instanceof SupabaseRequestError ? "supabase" : "unexpected", errorName: error instanceof Error ? error.name : "UnknownError" };
+    const diagnostic = error instanceof GroqApiError
+      ? { kind: "groq_api", httpStatus: error.httpStatus, model: error.model }
+      : error instanceof GroqTransportError
+        ? { kind: "groq_transport", reason: error.reason, model: error.model }
+        : error instanceof GeminiApiError
+          ? { kind: "gemini_api", httpStatus: error.httpStatus, apiStatus: error.apiStatus, apiCode: error.apiCode, apiMessage: error.apiMessage, model: error.model }
+          : error instanceof GeminiTransportError
+            ? { kind: "gemini_transport", reason: error.reason, model: error.model }
+            : { kind: error instanceof SupabaseRequestError ? "supabase" : "unexpected", errorName: error instanceof Error ? error.name : "UnknownError" };
     console.error("[deurali-assistant] request_failed", JSON.stringify({ requestId, stage, ...diagnostic }));
     return NextResponse.json({
       error: status === 503
