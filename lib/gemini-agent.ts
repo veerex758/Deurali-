@@ -265,7 +265,7 @@ function getText(steps: InteractionStep[]) {
     .trim();
 }
 
-export async function runDeuraliAgent(
+async function runGeminiAgent(
   message: string,
   previousState: InteractionStep[],
   context: AgentContext
@@ -340,4 +340,200 @@ export async function runDeuraliAgent(
     finalText = "I’m sorry, I couldn’t complete that step. I can ask the Deurali team to help with this instead.";
   }
   return { text: finalText.slice(0, 6000), state: history.slice(-45) };
+}
+
+
+type GroqChatMessage = Record<string, unknown>;
+
+function extractStepText(content: unknown): string {
+  if (!Array.isArray(content)) return "";
+  return content.map((part) => part && typeof part === "object" && "text" in part
+    ? String((part as { text: unknown }).text) : "").join("").trim();
+}
+
+function toGroqMessages(previousState: InteractionStep[]): GroqChatMessage[] {
+  const messages: GroqChatMessage[] = [{ role: "system", content: systemInstruction }];
+  const callIds = new Map<string, string>();
+  for (let index = 0; index < previousState.length; index += 1) {
+    const step = previousState[index];
+    if (step.type === "user_input") {
+      const content = extractStepText(step.content);
+      if (content) messages.push({ role: "user", content });
+    } else if (step.type === "model_output") {
+      const content = extractStepText(step.content);
+      if (content) messages.push({ role: "assistant", content });
+    } else if (step.type === "function_call" && typeof step.name === "string") {
+      const originalId = typeof step.id === "string" ? step.id : `legacy_call_${index}`;
+      const id = originalId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
+      callIds.set(originalId, id);
+      messages.push({
+        role: "assistant",
+        content: null,
+        tool_calls: [{
+          id,
+          type: "function",
+          function: {
+            name: step.name,
+            arguments: JSON.stringify(step.arguments ?? {})
+          }
+        }]
+      });
+    } else if (step.type === "function_result") {
+      const originalId = typeof step.call_id === "string" ? step.call_id : "";
+      const id = callIds.get(originalId) ?? originalId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
+      const result = extractStepText(step.result) || JSON.stringify(step.result ?? {});
+      if (id) messages.push({ role: "tool", tool_call_id: id, content: result });
+    }
+  }
+  return messages;
+}
+
+const groqTools = functionTools.map((tool) => ({
+  type: "function",
+  function: {
+    name: tool.name,
+    description: tool.description,
+    parameters: tool.parameters
+  }
+}));
+
+async function runGroqAgent(
+  message: string,
+  previousState: InteractionStep[],
+  context: AgentContext
+): Promise<{ text: string; state: InteractionStep[] }> {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) throw new Error("GROQ_API_KEY is not configured.");
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+  const messages = toGroqMessages(previousState);
+  messages.push({ role: "user", content: message });
+  const newState: InteractionStep[] = [
+    ...previousState,
+    { type: "user_input", content: [{ type: "text", text: message }] }
+  ];
+
+  for (let turn = 0; turn < 5; turn += 1) {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        tools: groqTools,
+        tool_choice: "auto",
+        max_completion_tokens: 1200,
+        parallel_tool_calls: false
+      }),
+      signal: AbortSignal.timeout(25000)
+    });
+
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null) as unknown;
+      const details = payload && typeof payload === "object" && "error" in payload
+        ? (payload as { error?: { message?: unknown; code?: unknown; type?: unknown } }).error
+        : undefined;
+      const providerMessage = typeof details?.message === "string"
+        ? details.message.replace(/gsk_[0-9A-Za-z_-]+/g, "[REDACTED]").slice(0, 240)
+        : "No provider message supplied";
+      console.error("[deurali-assistant] groq_request_failed", JSON.stringify({
+        httpStatus: response.status,
+        apiCode: typeof details?.code === "string" || typeof details?.code === "number" ? details.code : null,
+        apiType: typeof details?.type === "string" ? details.type.slice(0, 80) : "UNKNOWN",
+        model,
+        message: providerMessage
+      }));
+      throw new Error(`Groq request failed with HTTP ${response.status}.`);
+    }
+
+    const payload = await response.json() as {
+      choices?: Array<{ message?: { content?: string | null; tool_calls?: Array<{
+        id: string; function?: { name?: string; arguments?: string }
+      }> } }>
+    };
+    const assistant = payload.choices?.[0]?.message;
+    if (!assistant) throw new Error("Groq returned an empty response.");
+
+    const calls = Array.isArray(assistant.tool_calls) ? assistant.tool_calls : [];
+    if (!calls.length) {
+      const finalText = typeof assistant.content === "string" ? assistant.content.trim() : "";
+      if (!finalText) throw new Error("Groq returned no assistant text.");
+      newState.push({ type: "model_output", content: [{ type: "text", text: finalText }] });
+      return { text: finalText.slice(0, 6000), state: newState.slice(-45) };
+    }
+
+    messages.push({
+      role: "assistant",
+      content: assistant.content ?? null,
+      tool_calls: calls.map((call) => ({
+        id: call.id,
+        type: "function",
+        function: call.function
+      }))
+    });
+
+    for (const call of calls) {
+      const name = call.function?.name ?? "";
+      let args: Record<string, unknown> = {};
+      try {
+        const parsed = JSON.parse(call.function?.arguments ?? "{}");
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) args = parsed;
+      } catch {
+        args = {};
+      }
+      let result: unknown;
+      try {
+        result = await runTool(name, args, context);
+      } catch {
+        result = { ok: false, error: "That information or action is temporarily unavailable. Offer to ask a staff member." };
+      }
+      const resultText = JSON.stringify(result);
+      messages.push({ role: "tool", tool_call_id: call.id, content: resultText });
+      newState.push({
+        type: "function_call",
+        id: call.id,
+        name,
+        arguments: args
+      });
+      newState.push({
+        type: "function_result",
+        name,
+        call_id: call.id,
+        result: [{ type: "text", text: resultText }]
+      });
+    }
+  }
+  const fallbackText = "I’m sorry, I couldn’t complete that step. I can ask the Deurali team to help with this instead.";
+  newState.push({ type: "model_output", content: [{ type: "text", text: fallbackText }] });
+  return { text: fallbackText, state: newState.slice(-45) };
+}
+
+/**
+ * Gemini is the primary provider. If its API or transport fails, Groq takes
+ * over the same turn with the same approved tools and conversation context.
+ */
+export async function runDeuraliAgent(
+  message: string,
+  previousState: InteractionStep[],
+  context: AgentContext
+): Promise<{ text: string; state: InteractionStep[] }> {
+  if (process.env.GEMINI_API_KEY) {
+    try {
+      return await runGeminiAgent(message, previousState, context);
+    } catch (error) {
+      if (!(error instanceof GeminiApiError) && !(error instanceof GeminiTransportError)) throw error;
+      if (!process.env.GROQ_API_KEY) throw error;
+      console.warn("[deurali-assistant] switching_provider", JSON.stringify({
+        from: "gemini",
+        to: "groq",
+        reason: error instanceof GeminiApiError
+          ? `http_${error.httpStatus}_${error.apiStatus}`
+          : error.reason
+      }));
+    }
+  }
+  return runGroqAgent(message, previousState, context);
 }
