@@ -346,6 +346,20 @@ async function runGeminiAgent(
 }
 
 
+export class GroqApiError extends Error {
+  constructor(readonly httpStatus: number, readonly model: string, readonly safeToFallback: boolean) {
+    super("Groq API request failed.");
+    this.name = "GroqApiError";
+  }
+}
+
+export class GroqTransportError extends Error {
+  constructor(readonly reason: "timeout" | "network", readonly model: string, readonly safeToFallback: boolean) {
+    super("Groq transport failed.");
+    this.name = "GroqTransportError";
+  }
+}
+
 type GroqChatMessage = Record<string, unknown>;
 
 function extractStepText(content: unknown): string {
@@ -414,9 +428,12 @@ async function runGroqAgent(
     ...previousState,
     { type: "user_input", content: [{ type: "text", text: message }] }
   ];
+  let toolsExecuted = false;
 
   for (let turn = 0; turn < 5; turn += 1) {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    let response: Response;
+    try {
+      response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       cache: "no-store",
       headers: {
@@ -432,7 +449,11 @@ async function runGroqAgent(
         parallel_tool_calls: false
       }),
       signal: AbortSignal.timeout(25000)
-    });
+      });
+    } catch (error) {
+      const reason = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "timeout" : "network";
+      throw new GroqTransportError(reason, model, !toolsExecuted);
+    }
 
     if (!response.ok) {
       const payload = await response.json().catch(() => null) as unknown;
@@ -449,7 +470,7 @@ async function runGroqAgent(
         model,
         message: providerMessage
       }));
-      throw new Error(`Groq request failed with HTTP ${response.status}.`);
+      throw new GroqApiError(response.status, model, !toolsExecuted);
     }
 
     const payload = await response.json() as {
@@ -479,6 +500,7 @@ async function runGroqAgent(
     });
 
     for (const call of calls) {
+      toolsExecuted = true;
       const name = call.function?.name ?? "";
       let args: Record<string, unknown> = {};
       try {
@@ -515,28 +537,30 @@ async function runGroqAgent(
 }
 
 /**
- * Gemini is the primary provider. If its API or transport fails, Groq takes
- * over the same turn with the same approved tools and conversation context.
+ * Groq is the primary provider. Gemini takes over only when Groq fails before
+ * any tool action has run, preventing duplicate enquiry saves or handoffs.
+ * If Groq is not configured, Gemini remains available as the sole provider.
  */
 export async function runDeuraliAgent(
   message: string,
   previousState: InteractionStep[],
   context: AgentContext
 ): Promise<{ text: string; state: InteractionStep[] }> {
-  if (process.env.GEMINI_API_KEY) {
+  if (process.env.GROQ_API_KEY) {
     try {
-      return await runGeminiAgent(message, previousState, context);
+      return await runGroqAgent(message, previousState, context);
     } catch (error) {
-      if (!(error instanceof GeminiApiError) && !(error instanceof GeminiTransportError)) throw error;
-      if (!error.safeToFallback || !process.env.GROQ_API_KEY) throw error;
+      if (!(error instanceof GroqApiError) && !(error instanceof GroqTransportError)) throw error;
+      if (!error.safeToFallback || !process.env.GEMINI_API_KEY) throw error;
       console.warn("[deurali-assistant] switching_provider", JSON.stringify({
-        from: "gemini",
-        to: "groq",
-        reason: error instanceof GeminiApiError
-          ? `http_${error.httpStatus}_${error.apiStatus}`
-          : error.reason
+        from: "groq",
+        to: "gemini",
+        reason: error instanceof GroqApiError ? `http_${error.httpStatus}` : error.reason
       }));
     }
   }
-  return runGroqAgent(message, previousState, context);
+  if (process.env.GEMINI_API_KEY) {
+    return runGeminiAgent(message, previousState, context);
+  }
+  throw new Error("Neither GROQ_API_KEY nor GEMINI_API_KEY is configured.");
 }
