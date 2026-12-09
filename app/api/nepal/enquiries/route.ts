@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 16_000) return NextResponse.json({ error: "Please shorten your enquiry." }, { status: 413 });
+  if (contentLength > 16000) return NextResponse.json({ error: "Please shorten your enquiry." }, { status: 413 });
   const origin = request.headers.get("origin");
   if (origin) {
     try {
@@ -18,18 +18,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This request could not be accepted." }, { status: 403 });
     }
   }
-
   let input: unknown;
   try {
     const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > 16_000) return NextResponse.json({ error: "Please shorten your enquiry." }, { status: 413 });
+    if (new TextEncoder().encode(raw).byteLength > 16000) return NextResponse.json({ error: "Please shorten your enquiry." }, { status: 413 });
     input = JSON.parse(raw);
   } catch {
     return NextResponse.json({ error: "Please send a valid enquiry." }, { status: 400 });
   }
   const validation = validateNepalEnquiry(input as Record<string, unknown>);
-  if (!validation.ok) return NextResponse.json({ error: validation.error }, { status: 400 });
-
+  if (!validation.ok || !validation.data) {
+    return NextResponse.json({ error: validation.error || "Please check your enquiry details." }, { status: 400 });
+  }
   try {
     const saved = await submitNepalEnquiry(validation.data);
     if (!saved?.ok || !saved.reference_code) {
