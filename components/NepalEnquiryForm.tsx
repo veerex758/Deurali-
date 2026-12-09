@@ -49,11 +49,11 @@ export default function NepalEnquiryForm() {
         <label className="np-form-full">Experiences or requirements<input name="interests" maxLength={500} placeholder="Trekking level, family needs, accommodation preferences…"/></label>
         <label className="np-form-full">Tell us a little more<textarea name="message" rows={4} maxLength={2500} placeholder="What would make this journey right for you?"/></label>
       </div>
-      <label className="np-consent"><input type="checkbox" name="contact_consent" value="yes" required/><span>I agree Deurali Travel &amp; Tours may use these details to respond to this enquiry. Please see the <Link href="/privacy" target="_blank">privacy notice</Link>.</span></label>
+      <label className="np-consent"><input type="checkbox" name="contact_consent" value="yes" required/><span>I agree Deurali Travel &amp; Tours may use these details to respond to this enquiry. Please read the <Link href="/nepal/privacy" target="_blank">Nepal preview privacy notice</Link>.</span></label>
       <div className="np-honeypot" aria-hidden="true"><label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
       <button className="np-button np-button-dark" type="submit" disabled={busy}>{busy ? "Sending enquiry…" : "Send travel enquiry"} <span>↗</span></button>
       <p className={"np-form-status" + (status ? " " + status.kind : "")} role="status" aria-live="polite">{status?.text ?? ""}</p>
-      <p className="np-form-privacy">This is an enquiry, not a booking. Prices, itineraries, availability and arrangements require confirmation by Deurali.</p>
+      <p className="np-form-privacy">This is an enquiry, not a booking. Prices, itineraries, availability and arrangements require confirmation by Deurali. Submissions remain disabled in this preview until the business approves data handling.</p>
     </form>
   );
 }
