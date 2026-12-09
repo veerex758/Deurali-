@@ -1,0 +1,34 @@
+import Image from "next/image";
+import Link from "next/link";
+
+const services = [
+  ["Trekking & mountain journeys","Classic trekking regions and high-altitude experiences. Ask about routes, guides, permits and current arrangements.","/nepal/trekking","https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1100&q=85"],
+  ["Adventure experiences","Ask about rafting, rock climbing and mountain biking, subject to current availability.","/nepal/adventure","https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1100&q=85"],
+  ["Wildlife & nature","Nature areas, national parks, safari experiences and bird watching.","/nepal/wildlife","https://images.unsplash.com/photo-1549366021-9f761d450615?auto=format&fit=crop&w=1100&q=85"],
+  ["Culture & heritage","Historic places, village experiences, local culture and pilgrimage journeys.","/nepal/culture","https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=1100&q=85"],
+  ["Tailor-made holidays","Family, school and group travel enquiries shaped around your needs.","/nepal/holidays","https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1100&q=85"],
+  ["Hotels & accommodation","Ask about hotel and lodge arrangements as part of a Nepal trip.","/nepal/stays","https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1100&q=85"]
+] as const;
+
+export default function NepalHomePage() {
+  return <>
+    <section className="np-hero">
+      <Image src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=2200&q=90" alt="Himalayan mountain range in Nepal" fill priority sizes="100vw" className="np-hero-image"/>
+      <div className="np-hero-shade"/>
+      <div className="np-wrap np-hero-content">
+        <span className="np-kicker"><i/> JOURNEYS THROUGH THE LAND OF THE HIMALAYAS</span>
+        <h1>Find your way<br/>to <em>Nepal.</em></h1>
+        <p>Mountain trails, ancient cities, wild landscapes and journeys that stay with you. Begin with the experience you imagine.</p>
+        <div className="np-actions"><Link className="np-button np-button-gold" href="/nepal/plan-your-trip">Plan your Nepal journey ↗</Link><Link className="np-text-link np-text-link-light" href="/nepal/destinations">Explore destinations ↓</Link></div>
+      </div>
+      <div className="np-hero-caption"><span>NEPAL · 28°23′N 84°07′E</span><span>THE JOURNEY IS YOURS</span></div>
+    </section>
+    <section className="np-proof-strip"><div className="np-wrap np-proof-grid"><div><b>Mountain journeys</b><span>Trekking and outdoor experiences</span></div><div><b>Culture & heritage</b><span>Places, people and traditions</span></div><div><b>Wild Nepal</b><span>Nature and wildlife experiences</span></div><div><b>Made around you</b><span>Enquiry-led trip planning</span></div></div></section>
+    <section className="np-section"><div className="np-wrap np-intro-grid"><div><span className="np-eyebrow">A COUNTRY OF MANY STORIES</span><h2>One country.<br/><em>A thousand ways to feel it.</em></h2></div><div className="np-intro-copy"><p>From the high Himalayas to the warmth of its towns and villages, Nepal offers journeys shaped by nature, culture and connection.</p><p>Public business-directory information describes Deurali services across trekking, adventure, wildlife, cultural tours, holidays and accommodation. Ask the team to confirm what they currently arrange.</p><Link className="np-underlink" href="/nepal/about">Discover Deurali ↗</Link></div></div></section>
+    <section className="np-section np-section-stone"><div className="np-wrap"><div className="np-section-heading"><span className="np-eyebrow">HOW WOULD YOU LIKE TO EXPLORE?</span><h2>Choose your kind<br/>of <em>adventure.</em></h2><p>Browse the travel categories described in public business-directory information. Specific packages, prices and availability need company confirmation.</p></div><div className="np-service-grid">{services.map(([title,description,href,image],i)=><Link href={href} className="np-service-card" key={href}><div className="np-service-image"><Image src={image} alt="" fill sizes="(max-width: 700px) 100vw, 33vw"/><span className="np-service-number">0{i+1}</span></div><div className="np-service-copy"><span>EXPLORE NEPAL</span><h3>{title}</h3><p>{description}</p><b>Explore service ↗</b></div></Link>)}</div></div></section>
+    <section className="np-section"><div className="np-wrap"><div className="np-dest-heading"><div><span className="np-eyebrow">A FEW PLACES TO BEGIN</span><h2>Meet the many sides<br/>of <em>Nepal.</em></h2></div><Link className="np-underlink" href="/nepal/destinations">All destinations ↗</Link></div><div className="np-destination-grid">{[["Kathmandu Valley","Culture, architecture and heritage","https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=900&q=85"],["Pokhara","Lakeside scenery and mountain views","https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=900&q=85"],["Chitwan","Wildlife and subtropical nature","https://images.unsplash.com/photo-1549366021-9f761d450615?auto=format&fit=crop&w=900&q=85"]].map(([name,description,image])=><Link href="/nepal/destinations" className="np-destination" key={name}><Image src={image} alt={name+", Nepal"} fill sizes="(max-width: 700px) 100vw, 33vw"/><div><span>DISCOVER NEPAL</span><h3>{name}</h3><p>{description}</p></div></Link>)}</div></div></section>
+    <section className="np-story"><div className="np-story-image"><Image src="https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=1400&q=85" alt="Pokhara lake and Himalayan mountain scenery" fill sizes="50vw"/></div><div className="np-story-copy"><span className="np-eyebrow">YOUR STORY, YOUR WAY</span><h2>Not just a destination.<br/><em>A feeling you take home.</em></h2><p>Whether you are dreaming of a Himalayan trek, a cultural escape, a wildlife experience or a holiday with family, begin with a conversation about what matters to you.</p><Link className="np-button np-button-dark" href="/nepal/plan-your-trip">Tell us about your journey ↗</Link></div></section>
+    <section className="np-bottom-cta"><div className="np-wrap np-bottom-inner"><span className="np-eyebrow">THE FIRST STEP IS A CONVERSATION</span><h2>Your Nepal journey<br/>starts <em>here.</em></h2><p>Share your interests and travel ideas. Deurali can confirm which services and arrangements are currently available.</p><Link className="np-button np-button-gold" href="/nepal/plan-your-trip">Start planning ↗</Link></div></section>
+    <p className="np-disclaimer np-wrap">Service categories are based on public business-directory information and may not reflect current availability. No package, price, itinerary or booking is confirmed by this website.</p>
+  </>;
+}

@@ -11,6 +11,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   const nav = [
     ["/admin", "Overview"],
     ["/admin/leads", "All leads"],
+    ["/admin/nepal-enquiries", "Nepal enquiries"],
     ["/admin/qualified", "Qualified"],
     ["/admin/flights", "Flights"],
     ["/admin/holidays", "Holidays"],
