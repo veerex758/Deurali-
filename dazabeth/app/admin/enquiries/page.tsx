@@ -1,0 +1,9 @@
+import {requireAdminClient} from "@/lib/supabase-admin";
+import {requireStaff} from "@/lib/admin";
+import {updateEnquiryStatus} from "@/app/admin/actions";
+export const dynamic="force-dynamic";
+export default async function EnquiriesPage(){
+ await requireStaff();const{data,error}=await requireAdminClient().from("enquiries").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error)throw new Error("Unable to load guest enquiries.");
+ return <><div className="admin-title"><div><h1>Guest enquiries</h1><p>Requests received from the website and guest assistant.</p></div></div><section className="admin-panel"><h2>{data?.length??0} recent records</h2>{data?.length?<table className="admin-table"><thead><tr><th>Guest & reference</th><th>Request</th><th>Guest details</th><th>Status / action</th></tr></thead><tbody>{data.map(row=><tr key={row.id}><td><b>{row.full_name}</b><br/>{row.reference_code}<br/><span style={{color:"#778078"}}>{new Date(row.created_at).toLocaleString("en-NG")}</span></td><td>{row.enquiry_type}<br/>{row.check_in||"Date not supplied"}{row.check_out?" – "+row.check_out:""}<br/>Guests: {row.guests}<br/>{row.room_preference||""}<br/>{row.message||""}</td><td><a href={"tel:"+row.phone}>{row.phone}</a><br/><a href={"mailto:"+row.email}>{row.email}</a><br/>Consent: {row.consent_to_contact?"Yes":"No"}</td><td><form action={updateEnquiryStatus}><input type="hidden" name="id" value={row.id}/><select name="status" defaultValue={row.status}><option value="new">New</option><option value="contacted">Contacted</option><option value="in_progress">In progress</option><option value="closed">Closed</option><option value="spam">Spam</option></select><button type="submit">Save</button></form></td></tr>)}</tbody></table>:<p>No enquiries to review yet.</p>}</section></>;
+}
