@@ -1,4 +1,4 @@
--- Dazabeth's independent database. Never run this in the Deurali project.
+-- Independent Dazabeth Hotels database; apply only to its designated Supabase project.
 create extension if not exists pgcrypto;
 create schema if not exists private;
 revoke all on schema private from public,anon,authenticated;
@@ -61,7 +61,6 @@ create table if not exists public.notification_events(
 );
 insert into public.hotel_settings(singleton) values(true) on conflict(singleton) do nothing;
 
--- New Auth users are disabled pending approval by the actual property administrator.
 create or replace function private.handle_new_user()
 returns trigger language plpgsql security definer set search_path=''
 as $$
