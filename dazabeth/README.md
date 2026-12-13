@@ -1,6 +1,6 @@
-# Dazabeth Hotels — independent website and guest operations
+# Dazabeth Hotels — website and guest operations
 
-This is an isolated Next.js application in `/dazabeth`. The Deurali Travel app remains at the repository root and is not used by this product.
+This is an independent Next.js application for Dazabeth Hotels. It has its own hotel identity, content, database, staff access and hosting. It does not import another brand's customer records or travel content.
 
 ## Experience
 - Premium responsive website with accommodation, dining, events and contact journeys.
@@ -18,7 +18,7 @@ npm run dev
 ```
 
 ## Database
-Create a new Dazabeth Supabase project. Never reuse the Supabase project connected to Deurali. Run `supabase/schema.sql` only in Dazabeth's new project.
+Create a new Supabase project specifically for Dazabeth Hotels. Run `supabase/schema.sql` only in that designated project.
 
 Set these variables on the Dazabeth Vercel project:
 - `NEXT_PUBLIC_SUPABASE_URL`
