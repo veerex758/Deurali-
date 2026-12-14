@@ -33,9 +33,8 @@ export async function updateKnowledgeApproval(formData:FormData){
  if(error)throw new Error("Could not update knowledge entry.");revalidatePath("/admin/knowledge");
 }
 export async function updateHotelSettings(formData:FormData){
- const staff=await requireAdministrator(),businessName=String(formData.get("business_name")||"").trim().slice(0,120),phone=String(formData.get("phone")||"").trim().slice(0,30),address=String(formData.get("address")||"").trim().slice(0,250),email=String(formData.get("notification_email")||"").trim().slice(0,254);
+ const staff=await requireAdministrator(),businessName=String(formData.get("business_name")||"").trim().slice(0,120),phone=String(formData.get("phone")||"").trim().slice(0,30),address=String(formData.get("address")||"").trim().slice(0,250);
  if(businessName.length<3||phone.length<7||address.length<8)throw new Error("Please complete the hotel profile.");
- if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("Enter a valid notification email.");
- const db=await getDb(),{error}=await db.from("hotel_settings").update({business_name:businessName,phone,address,notification_email:email||null,updated_by:staff.id,updated_at:new Date().toISOString()}).eq("singleton",true);
+ const db=await getDb(),{error}=await db.from("hotel_settings").update({business_name:businessName,phone,address,updated_by:staff.id,updated_at:new Date().toISOString()}).eq("singleton",true);
  if(error)throw new Error("Could not update hotel settings.");revalidatePath("/admin/settings");
 }
