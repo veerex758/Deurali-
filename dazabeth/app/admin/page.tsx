@@ -1,9 +1,9 @@
-import {requireAdminClient} from "@/lib/supabase-admin";
+import {getServerSupabase} from "@/lib/supabase-server";
 import {requireStaff} from "@/lib/admin";
 import Link from "next/link";
 export const dynamic="force-dynamic";
 export default async function AdminOverview(){
- await requireStaff();const db=requireAdminClient();
+ await requireStaff();const db=await getServerSupabase();if(!db)throw new Error("Dazabeth database is not configured.");
  const[all,newOnes,openTasks,chats,recent]=await Promise.all([
   db.from("enquiries").select("id",{count:"exact",head:true}),
   db.from("enquiries").select("id",{count:"exact",head:true}).eq("status","new"),
