@@ -1,9 +1,9 @@
-import {requireAdminClient} from "@/lib/supabase-admin";
+import {getServerSupabase} from "@/lib/supabase-server";
 import {requireStaff} from "@/lib/admin";
 import {updateFollowUpStatus} from "@/app/admin/actions";
 export const dynamic="force-dynamic";
 export default async function FollowUpsPage(){
- await requireStaff();const{data,error}=await requireAdminClient().from("follow_ups").select("id,title,notes,priority,status,due_at,created_at,enquiries(reference_code,full_name,phone)").order("created_at",{ascending:false}).limit(100);
+ await requireStaff();const db=await getServerSupabase();if(!db)throw new Error("Dazabeth database is not configured.");const{data,error}=await db.from("follow_ups").select("id,title,notes,priority,status,due_at,created_at,enquiries(reference_code,full_name,phone)").order("created_at",{ascending:false}).limit(100);
  if(error)throw new Error("Unable to load follow-up tasks.");
  return <><div className="admin-title"><div><h1>Follow-ups</h1><p>Human response tasks created from guest enquiries.</p></div></div><section className="admin-panel"><h2>{data?.length??0} recent tasks</h2>{data?.length?<table className="admin-table"><thead><tr><th>Task / guest</th><th>Notes</th><th>Priority</th><th>Progress</th></tr></thead><tbody>{data.map(row=>{const enquiry=Array.isArray(row.enquiries)?row.enquiries[0]:row.enquiries;return <tr key={row.id}><td><b>{row.title}</b><br/>{enquiry?.full_name||"Guest enquiry"}<br/>{enquiry?.reference_code||""}<br/>{enquiry?.phone||""}</td><td>{row.notes||"—"}<br/><span style={{color:"#778078"}}>{new Date(row.created_at).toLocaleString("en-NG")}</span></td><td>{row.priority}</td><td><form action={updateFollowUpStatus}><input type="hidden" name="id" value={row.id}/><select name="status" defaultValue={row.status}><option value="open">Open</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button type="submit">Save</button></form></td></tr>})}</tbody></table>:<p>No follow-up tasks have been created.</p>}</section></>;
 }
