@@ -7,10 +7,10 @@ export async function POST(request:NextRequest){
   const input=await request.json() as Record<string,unknown>;
   if(typeof input.website==="string"&&input.website.trim())return NextResponse.json({ok:true,referenceCode:"DZ-RECEIVED"});
   const validation=validateEnquiry(input);
-  if(!("value" in validation))return NextResponse.json({error:validation.error},{status:400});
+  if(!validation.ok)return NextResponse.json({error:validation.error},{status:400});
+  const value=validation.value;
   const db=getPublicServerClient();
   if(!db)return NextResponse.json({error:"The enquiry service is being configured. Please call +234 909 000 1001."},{status:503});
-  const value=validation.value;
   const{data,error}=await db.rpc("create_guest_enquiry",{
    p_full_name:value.full_name,p_email:value.email,p_phone:value.phone,p_enquiry_type:value.enquiry_type,
    p_check_in:value.check_in,p_check_out:value.check_out,p_guests:value.guests,
@@ -38,6 +38,6 @@ export async function POST(request:NextRequest){
   return NextResponse.json({ok:true,referenceCode:enquiry.reference_code,notificationStatus},{status:201});
  }catch(err){
   console.error("Dazabeth enquiry API error:",err instanceof Error?err.message:"Unknown error");
-  return NextResponse.json({error:"We could not process the enquiry. Please call the hotel."},{status:500});
+  return NextResponse.json({error:"We could not process your enquiry. Please call the hotel."},{status:500});
  }
 }
