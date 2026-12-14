@@ -97,3 +97,165 @@ create index if not exists conversations_created_at_idx on public.conversations(
 create index if not exists messages_conversation_created_idx on public.messages(conversation_id,created_at);
 create index if not exists knowledge_approved_published_idx on public.knowledge_base(approval_status,is_published);
 create index if not exists activity_logs_created_idx on public.activity_logs(created_at desc);
+
+
+-- Least-privilege guest workflows and staff dashboard access.
+create or replace function public.create_guest_enquiry(
+ p_full_name text,p_email text,p_phone text,p_enquiry_type text,p_check_in date,p_check_out date,
+ p_guests smallint,p_room_preference text,p_message text,p_consent_to_contact boolean
+)
+returns table(enquiry_id uuid,reference_code text)
+language plpgsql security definer set search_path=''
+as $$
+declare
+ v_id uuid;
+ v_code text := 'DZ-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,6));
+ v_type text := coalesce(p_enquiry_type,'general');
+begin
+ if p_consent_to_contact is distinct from true then raise exception 'Guest contact consent is required.'; end if;
+ if length(trim(coalesce(p_full_name,''))) not between 2 and 120
+    or length(trim(coalesce(p_email,''))) not between 5 and 254
+    or length(trim(coalesce(p_phone,''))) not between 7 and 30
+    or v_type not in ('room','event','dining','general')
+    or coalesce(p_guests,1) not between 1 and 50
+    or (p_check_in is not null and p_check_out is not null and p_check_out < p_check_in) then
+   raise exception 'Enquiry details are invalid.';
+ end if;
+ insert into public.enquiries(reference_code,full_name,email,phone,enquiry_type,check_in,check_out,guests,
+   room_preference,message,status,source,consent_to_contact,consent_recorded_at)
+ values(v_code,trim(p_full_name),lower(trim(p_email)),trim(p_phone),v_type,p_check_in,p_check_out,
+   coalesce(p_guests,1),nullif(trim(coalesce(p_room_preference,'')),''),nullif(trim(coalesce(p_message,'')),''),
+   'new','website',true,now()) returning id into v_id;
+ insert into public.follow_ups(enquiry_id,title,notes,priority,status)
+ values(v_id,
+   case v_type when 'room' then 'Respond to accommodation enquiry'
+     when 'event' then 'Respond to event / conference enquiry'
+     when 'dining' then 'Respond to dining enquiry' else 'Respond to guest enquiry' end,
+   'Reference '||v_code||'. Contact '||trim(p_full_name)||' at '||trim(p_phone)||'.',
+   case when v_type='event' then 'high' else 'normal' end,'open');
+ insert into public.activity_logs(actor_type,action,entity_type,entity_id,metadata)
+ values('system','enquiry_received','enquiry',v_id,
+   jsonb_build_object('reference_code',v_code,'enquiry_type',v_type,'source','website'));
+ return query select v_id,v_code;
+end;
+$$;
+revoke all on function public.create_guest_enquiry(text,text,text,text,date,date,smallint,text,text,boolean) from public,anon,authenticated;
+grant execute on function public.create_guest_enquiry(text,text,text,text,date,date,smallint,text,text,boolean) to anon;
+
+create or replace function public.get_published_guest_knowledge()
+returns table(title text,content text,category text)
+language sql stable security definer set search_path=''
+as $$
+ select kb.title,kb.content,kb.category from public.knowledge_base kb
+ where kb.approval_status='approved' and kb.is_published=true order by kb.created_at desc limit 30;
+$$;
+revoke all on function public.get_published_guest_knowledge() from public,anon,authenticated;
+grant execute on function public.get_published_guest_knowledge() to anon,authenticated;
+
+create or replace function public.save_guest_chat(
+ p_conversation_id uuid,p_conversation_token text,p_consent_to_store boolean,
+ p_user_message text,p_assistant_message text
+)
+returns table(conversation_id uuid,conversation_token text)
+language plpgsql security definer set search_path=''
+as $$
+declare v_id uuid; v_token text;
+begin
+ if p_consent_to_store is distinct from true then return; end if;
+ if length(trim(coalesce(p_user_message,''))) not between 1 and 1000
+    or length(trim(coalesce(p_assistant_message,''))) not between 1 and 2200 then
+   raise exception 'Conversation message is invalid.';
+ end if;
+ if p_conversation_id is not null and coalesce(p_conversation_token,'') <> '' then
+   select c.id into v_id from public.conversations c
+   where c.id=p_conversation_id
+     and c.session_token_hash=encode(extensions.digest(p_conversation_token,'sha256'),'hex')
+     and c.consent_to_store=true;
+ end if;
+ if v_id is null then
+   v_id:=gen_random_uuid(); v_token:=gen_random_uuid()::text;
+   insert into public.conversations(id,session_token_hash,consent_to_store,status)
+   values(v_id,encode(extensions.digest(v_token,'sha256'),'hex'),true,'open');
+ else v_token:=p_conversation_token;
+ end if;
+ insert into public.messages(conversation_id,role,content)
+ values(v_id,'user',trim(p_user_message)),(v_id,'assistant',trim(p_assistant_message));
+ update public.conversations set last_message_at=now() where id=v_id;
+ return query select v_id,v_token;
+end;
+$$;
+revoke all on function public.save_guest_chat(uuid,text,boolean,text,text) from public,anon,authenticated;
+grant execute on function public.save_guest_chat(uuid,text,boolean,text,text) to anon,authenticated;
+
+drop policy if exists "Staff can read own profile" on public.profiles;
+create policy "Staff can read own profile" on public.profiles for select to authenticated using((select auth.uid())=id);
+drop policy if exists "Dazabeth staff select" on public.enquiries;
+drop policy if exists "Dazabeth staff update" on public.enquiries;
+create policy "Dazabeth staff select" on public.enquiries for select to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+create policy "Dazabeth staff update" on public.enquiries for update to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')))
+ with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+
+drop policy if exists "Dazabeth staff select" on public.follow_ups;
+drop policy if exists "Dazabeth staff update" on public.follow_ups;
+create policy "Dazabeth staff select" on public.follow_ups for select to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+create policy "Dazabeth staff update" on public.follow_ups for update to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')))
+ with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+
+drop policy if exists "Dazabeth staff select" on public.conversations;
+drop policy if exists "Dazabeth staff select" on public.messages;
+create policy "Dazabeth staff select" on public.conversations for select to authenticated
+ using(consent_to_store and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+create policy "Dazabeth staff select" on public.messages for select to authenticated
+ using(exists(select 1 from public.conversations c where c.id=conversation_id and c.consent_to_store)
+   and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+
+drop policy if exists "Dazabeth staff select" on public.knowledge_base;
+drop policy if exists "Dazabeth admins insert" on public.knowledge_base;
+drop policy if exists "Dazabeth admins update" on public.knowledge_base;
+create policy "Dazabeth staff select" on public.knowledge_base for select to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+create policy "Dazabeth admins insert" on public.knowledge_base for insert to authenticated
+ with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role='admin'));
+create policy "Dazabeth admins update" on public.knowledge_base for update to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role='admin'))
+ with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role='admin'));
+
+drop policy if exists "Dazabeth staff select" on public.hotel_settings;
+drop policy if exists "Dazabeth admins update" on public.hotel_settings;
+create policy "Dazabeth staff select" on public.hotel_settings for select to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+create policy "Dazabeth admins update" on public.hotel_settings for update to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role='admin'))
+ with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role='admin'));
+
+drop policy if exists "Dazabeth admins select" on public.activity_logs;
+drop policy if exists "Dazabeth staff insert" on public.activity_logs;
+create policy "Dazabeth admins select" on public.activity_logs for select to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role='admin'));
+create policy "Dazabeth staff insert" on public.activity_logs for insert to authenticated
+ with check(actor_id=(select auth.uid()) and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role in('admin','staff')));
+drop policy if exists "Dazabeth admins select" on public.notification_events;
+create policy "Dazabeth admins select" on public.notification_events for select to authenticated
+ using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_active and p.role='admin'));
+
+grant usage on schema public to anon,authenticated;
+grant select on public.profiles to authenticated;
+grant select,update on public.enquiries,public.follow_ups to authenticated;
+grant select on public.conversations,public.messages to authenticated;
+grant select,insert,update on public.knowledge_base to authenticated;
+grant select,update on public.hotel_settings to authenticated;
+grant select,insert on public.activity_logs to authenticated;
+grant select on public.notification_events to authenticated;
+create index if not exists activity_logs_actor_id_idx on public.activity_logs(actor_id);
+create index if not exists enquiries_assigned_to_idx on public.enquiries(assigned_to);
+create index if not exists follow_ups_assigned_to_idx on public.follow_ups(assigned_to);
+create index if not exists follow_ups_enquiry_id_idx on public.follow_ups(enquiry_id);
+create index if not exists hotel_settings_updated_by_idx on public.hotel_settings(updated_by);
+create index if not exists knowledge_base_approved_by_idx on public.knowledge_base(approved_by);
+create index if not exists knowledge_base_created_by_idx on public.knowledge_base(created_by);
+create index if not exists notification_events_enquiry_id_idx on public.notification_events(enquiry_id);
+notify pgrst,'reload schema';
