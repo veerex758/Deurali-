@@ -1,9 +1,9 @@
-import {requireAdminClient} from "@/lib/supabase-admin";
+import {getServerSupabase} from "@/lib/supabase-server";
 import {requireAdministrator} from "@/lib/admin";
 import {updateHotelSettings} from "@/app/admin/actions";
 export const dynamic="force-dynamic";
 export default async function SettingsPage(){
- await requireAdministrator();const{data,error}=await requireAdminClient().from("hotel_settings").select("*").eq("singleton",true).maybeSingle();
+ await requireAdministrator();const db=await getServerSupabase();if(!db)throw new Error("Dazabeth database is not configured.");const{data,error}=await db.from("hotel_settings").select("*").eq("singleton",true).maybeSingle();
  if(error)throw new Error("Unable to load hotel settings.");
  return <><div className="admin-title"><div><h1>Hotel settings</h1><p>Manage the public hotel profile and response routing.</p></div></div><section className="admin-panel"><h2>Public hotel profile</h2><form action={updateHotelSettings} className="admin-form"><label>Business name<input name="business_name" defaultValue={data?.business_name||"Dazabeth Hotels"} required maxLength={120}/></label><label>Telephone<input name="phone" defaultValue={data?.phone||"+234 909 000 1001"} required maxLength={30}/></label><label className="wide">Public address<input name="address" defaultValue={data?.address||""} required maxLength={250}/></label><label className="wide">Notification inbox<input name="notification_email" type="email" defaultValue={data?.notification_email||""} placeholder="hotel@example.com"/></label><button type="submit">Save hotel profile</button></form></section><section className="admin-panel"><h2>Connected services</h2><p><b>Resend email:</b> {process.env.RESEND_API_KEY&&process.env.RESEND_FROM_EMAIL?"Configured":"Not configured"}</p><p><b>Dashboard alerts:</b> {process.env.DASHBOARD_NOTIFICATION_EMAIL?"Configured in Vercel":"Not configured"}</p><p><b>Primary AI:</b> {process.env.GROQ_API_KEY?"Groq connected":"Not configured"}</p><p><b>Fallback AI:</b> {process.env.GEMINI_API_KEY?"Gemini connected":"Not configured"}</p><p className="form-help">Provider secrets are never displayed in the dashboard.</p></section></>;
 }
