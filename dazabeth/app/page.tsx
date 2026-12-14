@@ -1,154 +1,141 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const images = {
-  hero: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=2200&q=90",
-  room: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1100&q=85",
-  dining: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1100&q=85",
-  event: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1100&q=85",
-  lounge: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85"
+const visual = {
+  hero: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=2400&q=90",
+  suite: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1500&q=88",
+  dining: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=88",
+  gathering: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1800&q=88",
+  detail: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=88",
+  pool: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1500&q=88"
 };
 
 export default function HomePage() {
   return (
-    <>
-      <section className="hero">
-        <Image className="hero-image" src={images.hero} alt="Warmly lit contemporary hotel exterior at dusk" fill priority sizes="100vw" unoptimized />
-        <div className="hero-vignette" />
-        <div className="site-container hero-inner">
-          <div className="hero-copy">
-            <span className="eyebrow eyebrow-light"><i /> A WARMER WELCOME IN KABBA</span>
-            <h1>Make room for<br /><em>better moments.</em></h1>
-            <p>A thoughtful place to stay, reconnect and gather. Discover Dazabeth Hotels in the heart of Kabba, Kogi State.</p>
-            <div className="hero-actions">
-              <Link className="button button-gold" href="/enquire">Enquire about a stay <span>↗</span></Link>
-              <a className="button-quiet" href="#experience">Discover Dazabeth <span>↓</span></a>
-            </div>
+    <div className="luxury-home">
+      <section className="luxury-hero">
+        <Image src={visual.hero} alt="Elegant hotel suite with warm natural light" fill priority sizes="100vw" unoptimized className="luxury-hero-photo" />
+        <div className="luxury-hero-shade" />
+        <div className="luxury-hero-content site-container">
+          <span className="luxury-kicker"><i /> A DIFFERENT KIND OF WELCOME · KABBA, NIGERIA</span>
+          <h1>Stay a little<br /><em>closer to calm.</em></h1>
+          <p>Thoughtful hospitality for the moments that matter. Discover a more considered way to stay, meet and celebrate at Dazabeth Hotels.</p>
+          <div className="luxury-hero-actions">
+            <Link className="luxury-button" href="/enquire">Begin your enquiry <span>↗</span></Link>
+            <Link className="luxury-text-link" href="/rooms">Explore the stay <span>↓</span></Link>
           </div>
-          <div className="hero-side-note"><span>01 — 03</span><i /><span>STAY · DINE · GATHER</span></div>
         </div>
-        <div className="hero-bottom-line"><span>DAZABETH HOTELS</span><span>OKEOLA, KABBA · KOGI STATE</span></div>
+        <div className="luxury-hero-foot site-container">
+          <span>DAZABETH HOTELS <b>·</b> OKEOLA, KABBA</span>
+          <span>KOGI STATE · NIGERIA</span>
+          <span>SCROLL TO DISCOVER ↓</span>
+        </div>
+        <div className="luxury-hero-index">01 <i /> 04</div>
       </section>
 
-      <section className="quick-strip">
-        <div className="site-container quick-grid">
-          <div><span className="quick-icon">⌂</span><span><b>A place to stay</b><small>Make a room enquiry</small></span></div>
-          <div><span className="quick-icon">✳</span><span><b>Time well spent</b><small>Ask about dining</small></span></div>
-          <div><span className="quick-icon">◇</span><span><b>Moments together</b><small>Discuss your event</small></span></div>
-          <div className="quick-call"><span><small>Speak with the hotel</small><b>+234 909 000 1001</b></span><a href="tel:+2349090001001" aria-label="Call Dazabeth Hotels">↗</a></div>
-        </div>
-      </section>
-
-      <section className="section intro-section" id="experience">
-        <div className="site-container intro-grid">
+      <section className="luxury-intro">
+        <div className="site-container luxury-intro-grid">
+          <span className="luxury-kicker dark"><i /> THE DAZABETH POINT OF VIEW</span>
           <div>
-            <span className="eyebrow"><i /> THE DAZABETH EXPERIENCE</span>
-            <h2>Arrive as you are.<br /><em>Feel at ease.</em></h2>
+            <h2>Not simply a place<br />to stay. <em>A place to feel.</em></h2>
+            <p>Some journeys call for quiet. Others bring people together. However you arrive in Kabba, Dazabeth is here to make the experience feel considered from the first conversation.</p>
+            <Link className="luxury-inline-link" href="/contact">Discover our location <span>↗</span></Link>
           </div>
-          <div className="intro-copy">
-            <p>Some visits are for a night away. Others are for a family gathering, a business trip or a day worth celebrating. Whatever brings you to Kabba, the best experiences begin with a warm welcome and the details taken care of.</p>
-            <p>Tell our team what you have in mind. We will help you understand the available options and the next steps.</p>
-            <Link className="text-link" href="/contact">A little more about the location <span>↗</span></Link>
+          <div className="luxury-intro-aside">
+            <span className="luxury-monogram">D.</span>
+            <p>HOSPITALITY, WITH<br />A SENSE OF PLACE.</p>
           </div>
         </div>
       </section>
 
-      <section className="section experience-section" id="stay">
+      <section className="luxury-experience">
         <div className="site-container">
-          <div className="section-heading">
-            <div><span className="eyebrow"><i /> A PLACE FOR EVERY KIND OF VISIT</span><h2>Stay, savour<br /><em>and celebrate.</em></h2></div>
-            <p>From a restful overnight stay to time spent around the table or with your guests, begin with the experience you are planning.</p>
+          <div className="luxury-section-head">
+            <div><span className="luxury-kicker dark"><i /> MAKE YOUR TIME YOUR OWN</span><h2>Three ways to<br /><em>experience Dazabeth.</em></h2></div>
+            <p>Whether you are planning an overnight visit, a meal or a gathering, start with what matters to you. Our team can confirm the details and options currently available.</p>
           </div>
-          <div className="experience-grid">
-            <Link className="experience-card experience-card-large" href="/rooms">
-              <Image src={images.room} alt="Softly lit contemporary guest room interior" fill sizes="(max-width: 760px) 100vw, 55vw" unoptimized />
-              <span className="card-shade" />
-              <span className="card-index">01 / ACCOMMODATION</span>
-              <span className="card-copy"><b>The stay</b><small>Find the right stay for your visit.</small><i>Explore rooms ↗</i></span>
+          <div className="luxury-cards">
+            <Link href="/rooms" className="luxury-card luxury-card-tall">
+              <Image src={visual.suite} alt="Quietly elegant hotel room interior" fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+              <span className="luxury-card-overlay" />
+              <span className="luxury-card-number">01 / THE STAY</span>
+              <span className="luxury-card-copy"><small>REST, RESET, RETURN</small><b>A room to<br /><em>call your own.</em></b><i>Explore accommodation ↗</i></span>
             </Link>
-            <Link className="experience-card" href="/#dining">
-              <Image src={images.dining} alt="An elegant dining room prepared for guests" fill sizes="(max-width: 760px) 100vw, 40vw" unoptimized />
-              <span className="card-shade" />
-              <span className="card-index">02 / DINING</span>
-              <span className="card-copy"><b>Food & drink</b><small>Ask about dining and bar options.</small><i>Discover dining ↗</i></span>
+            <Link href="/enquire?type=dining" className="luxury-card">
+              <Image src={visual.dining} alt="Beautifully arranged dining table" fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+              <span className="luxury-card-overlay" />
+              <span className="luxury-card-number">02 / THE TABLE</span>
+              <span className="luxury-card-copy"><small>GOOD FOOD, GOOD COMPANY</small><b>Make time<br /><em>to savour.</em></b><i>Ask about dining ↗</i></span>
             </Link>
-            <Link className="experience-card" href="/events">
-              <Image src={images.event} alt="An event room set for a formal gathering" fill sizes="(max-width: 760px) 100vw, 40vw" unoptimized />
-              <span className="card-shade" />
-              <span className="card-index">03 / GATHERINGS</span>
-              <span className="card-copy"><b>Events & occasions</b><small>Start planning a gathering.</small><i>Explore events ↗</i></span>
+            <Link href="/events" className="luxury-card">
+              <Image src={visual.gathering} alt="Elegant event setting prepared for a celebration" fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+              <span className="luxury-card-overlay" />
+              <span className="luxury-card-number">03 / THE GATHERING</span>
+              <span className="luxury-card-copy"><small>BRING EVERYONE TOGETHER</small><b>Moments worth<br /><em>remembering.</em></b><i>Explore events ↗</i></span>
             </Link>
           </div>
-          <p className="image-note">Photography is illustrative in this concept preview. Property-owned images should replace these references before public launch.</p>
+          <p className="luxury-disclaimer">The photography shown is illustrative and not confirmed as Dazabeth Hotels property imagery. Official hotel photographs and verified facility details should be added before final public launch.</p>
         </div>
       </section>
 
-      <section className="section dining-section" id="dining">
-        <div className="site-container split-feature">
-          <div className="split-image">
-            <Image src={images.lounge} alt="A calm, warmly furnished hotel lounge" fill sizes="(max-width: 760px) 100vw, 52vw" unoptimized />
-            <span className="image-stamp">DAZABETH<br />HOSPITALITY</span>
-          </div>
-          <div className="split-copy">
-            <span className="eyebrow"><i /> THE PLEASURE OF SLOWING DOWN</span>
-            <h2>Good company.<br /><em>Unhurried moments.</em></h2>
-            <p>Whether you are meeting over a meal, unwinding after the day or organising a get-together, let us know what you need. Our team can confirm the current dining and bar options directly.</p>
-            <Link className="button button-dark" href="/enquire?type=dining">Ask about dining <span>↗</span></Link>
-          </div>
+      <section className="luxury-quote">
+        <div className="luxury-quote-image"><Image src={visual.detail} alt="Warm contemporary hospitality interior" fill sizes="50vw" unoptimized /></div>
+        <div className="luxury-quote-copy">
+          <span className="luxury-kicker"><i /> THE DETAILS MAKE THE DIFFERENCE</span>
+          <h2>Arrive with a plan.<br /><em>Leave room for more.</em></h2>
+          <p>Tell us what brings you to Kabba. A short stay, time with family, a business visit or a special occasion — our team will help you take the next step.</p>
+          <Link className="luxury-button light" href="/enquire">Talk to our team <span>↗</span></Link>
+          <span className="luxury-quote-mark">“</span>
         </div>
       </section>
 
-      <section className="gather-section">
-        <div className="gather-overlay" />
-        <div className="site-container gather-inner">
-          <span className="eyebrow eyebrow-light"><i /> FOR THE MOMENTS THAT BRING US TOGETHER</span>
-          <h2>A setting for<br /><em>your next occasion.</em></h2>
-          <p>Planning a meeting, celebration or conference in Kabba? Share your date and requirements and the hotel team can discuss the spaces and arrangements available.</p>
-          <Link className="button button-gold" href="/events">Plan an event enquiry <span>↗</span></Link>
+      <section className="luxury-events">
+        <Image src={visual.pool} alt="Resort-style pool and hotel grounds" fill sizes="100vw" unoptimized />
+        <div className="luxury-events-shade" />
+        <div className="site-container luxury-events-content">
+          <span className="luxury-kicker"><i /> FOR THE OCCASIONS THAT BRING US TOGETHER</span>
+          <h2>Make it a moment<br /><em>to remember.</em></h2>
+          <p>Considering a celebration, meeting or private gathering? Share your plans and let the hotel team discuss suitable arrangements with you.</p>
+          <Link className="luxury-button" href="/events">Plan your occasion <span>↗</span></Link>
         </div>
       </section>
 
-      <section className="section location-section">
-        <div className="site-container location-grid">
+      <section className="luxury-location">
+        <div className="site-container luxury-location-grid">
           <div>
-            <span className="eyebrow"><i /> FIND YOUR WAY TO US</span>
-            <h2>In Kabba.<br /><em>Easy to find.</em></h2>
-            <p>Find Dazabeth Hotels in Okeola, Iya, Kabba, Kogi State. Call ahead to confirm your arrival details and any arrangements for your stay.</p>
-            <div className="location-details">
-              <span>R35H+8P9, Okeola, Iya</span>
-              <span>Kabba 261101, Kogi State, Nigeria</span>
-              <a href="tel:+2349090001001">+234 909 000 1001</a>
-            </div>
-            <a className="text-link" href="https://www.google.com/maps/search/?api=1&query=R35H%2B8P9%2C%20Okeola%2C%20Iya%2C%20Kabba%2C%20Kogi%2C%20Nigeria" target="_blank" rel="noreferrer">Open directions <span>↗</span></a>
+            <span className="luxury-kicker dark"><i /> FIND US IN KABBA</span>
+            <h2>A sense of place.<br /><em>A warm welcome.</em></h2>
+            <p>Dazabeth Hotels is listed in Okeola, Iya, Kabba, Kogi State. For directions and arrival arrangements, please contact the hotel team before travelling.</p>
+            <div className="luxury-address"><span>OKEOLA, IYA</span><b>Kabba 261101, Kogi State, Nigeria</b><a href="tel:+2349090001001">+234 909 000 1001</a></div>
+            <a className="luxury-inline-link" href="https://www.google.com/maps/search/?api=1&query=R35H%2B8P9%2C%20Okeola%2C%20Iya%2C%20Kabba%2C%20Kogi%2C%20Nigeria" target="_blank" rel="noreferrer">Get directions <span>↗</span></a>
           </div>
-          <div className="map-card">
-            <div className="map-grid-lines" />
-            <div className="map-pin"><span>✦</span></div>
-            <span className="map-caption">DAZABETH HOTELS LTD</span>
-            <span className="map-subcaption">OKEOLA · KABBA · KOGI</span>
-            <a href="https://www.google.com/maps/search/?api=1&query=R35H%2B8P9%2C%20Okeola%2C%20Iya%2C%20Kabba%2C%20Kogi%2C%20Nigeria" target="_blank" rel="noreferrer">View on map ↗</a>
+          <div className="luxury-location-card">
+            <span className="luxury-location-mark">D.</span>
+            <span>DAZABETH HOTELS</span>
+            <small>OKEOLA · KABBA · KOGI STATE</small>
+            <a href="https://www.google.com/maps/search/?api=1&query=R35H%2B8P9%2C%20Okeola%2C%20Iya%2C%20Kabba%2C%20Kogi%2C%20Nigeria" target="_blank" rel="noreferrer">OPEN IN MAPS ↗</a>
           </div>
         </div>
       </section>
 
-      <section className="section faq-section">
-        <div className="site-container faq-grid">
-          <div><span className="eyebrow"><i /> GOOD TO KNOW</span><h2>Before you<br /><em>arrive.</em></h2><p>Have a question before making plans? Start here, or ask our guest assistant for help with your enquiry.</p></div>
-          <div className="faq-list">
-            <details><summary>How do I check room availability?</summary><p>Send an enquiry with your preferred dates and the hotel team will confirm the current options. An enquiry is not a confirmed reservation.</p></details>
-            <details><summary>Can I ask about event or conference arrangements?</summary><p>Yes. Share your event date, expected attendance and requirements. The hotel team will confirm the spaces and arrangements available.</p></details>
-            <details><summary>How can I confirm current room rates?</summary><p>Rates may vary by room type and date. Please contact the hotel directly for current pricing before making payment.</p></details>
-            <details><summary>Where is Dazabeth Hotels located?</summary><p>Public listings place Dazabeth Hotels Ltd at Okeola, Iya, Kabba, Kogi State, Nigeria. Please call ahead to verify directions.</p></details>
+      <section className="luxury-faq">
+        <div className="site-container luxury-faq-grid">
+          <div><span className="luxury-kicker dark"><i /> BEFORE YOU ARRIVE</span><h2>A few things<br /><em>worth knowing.</em></h2><p>For anything more specific, our guest assistant can help you start an enquiry.</p></div>
+          <div className="luxury-faq-list">
+            <details><summary>How do I check room availability?<span>＋</span></summary><p>Send your preferred dates through the enquiry form. The hotel team will confirm current availability. An enquiry is not a confirmed reservation.</p></details>
+            <details><summary>Can I enquire about an event?<span>＋</span></summary><p>Yes. Include your date, expected attendance and requirements. The team can discuss the options currently available.</p></details>
+            <details><summary>How can I confirm rates and policies?<span>＋</span></summary><p>Contact the hotel directly for current rates, payment instructions and policies before making a payment.</p></details>
           </div>
         </div>
       </section>
 
-      <section className="closing-section">
-        <div className="site-container closing-inner">
-          <div><span className="eyebrow eyebrow-light"><i /> YOUR NEXT STAY STARTS WITH A CONVERSATION</span><h2>We look forward<br />to welcoming <em>you.</em></h2></div>
-          <div className="closing-actions"><Link className="button button-gold" href="/enquire">Make an enquiry <span>↗</span></Link><a href="tel:+2349090001001">Or call +234 909 000 1001</a></div>
+      <section className="luxury-final">
+        <div className="site-container luxury-final-inner">
+          <span className="luxury-kicker"><i /> YOUR TIME AT DAZABETH STARTS HERE</span>
+          <h2>We would be delighted<br />to <em>welcome you.</em></h2>
+          <div><Link className="luxury-button" href="/enquire">Make an enquiry <span>↗</span></Link><a href="tel:+2349090001001">Or call +234 909 000 1001</a></div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
